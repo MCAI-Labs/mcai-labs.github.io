@@ -10,6 +10,10 @@
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
 {% if not page and not section %}{% set title = "404 · 没找到这一页 | 沐宸AI" %}<meta name="robots" content="noindex">{% endif %}
 <title>{{ title }}</title><meta name="description" content="{{ desc }}">
+{% if section and section.path == "/" %}
+<meta name="google-site-verification" content="hPxwVdpMRb8JDqGus67ytjqA2HbLe9WUd-ysIlk_Fzw">
+<meta name="msvalidate.01" content="E9FE08DDC3CE2E73A2B19C258AD09BDA">
+{% endif %}
 {% if current_url %}<link rel="canonical" href="{{ current_url | safe }}"><meta property="og:url" content="{{ current_url | safe }}">{% endif %}
 <meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ desc }}">
 {% set cover = resize_image(path="assets/lab.jpg", width=1200, height=630, op="fill", format="jpg", quality=84) %}

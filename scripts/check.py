@@ -63,6 +63,8 @@ for path in pages:
     html = (root / path.strip("/") / "index.html").read_text()
     data = Metadata(html)
     m = data.meta
+    for tag in ("google-site-verification", "msvalidate.01"):
+        assert bool(m.get(tag)) == (path == "/"), (path, tag)
     url = urljoin(site, path)
     assert m["og:url"] == url and f"]({url})" in index, url
     assert m["og:title"] and m["og:title"] not in titles, url
