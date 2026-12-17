@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="hero"><div class="wrap">
+<div class="hero-text"><div class="mono"><i></i> MCAI LABS　/　皮哥的开源实验室</div>
+<h1>从一行提示词，<br>到一块<span>智慧屏。</span></h1>
+<p>跟着皮哥读源码、写 Rust、做实验。<br>每一课都可以在自己的电脑上动手验证。</p>
+<div class="actions"><a class="cta" href="/ai-coding/ai-001/">从 AI 编程开始 <b>→</b></a><a class="ghost" href="/smart-display/">做智慧屏 ↗</a></div></div>
+</div></div>
+<div class="wrap home" id="courses">
+<div class="head"><h2>四个栏目</h2><a href="https://github.com/MCAI-Labs/roadmap">完整学习路线 ↗</a></div>
+<div class="cards">
+{% for repo in tracks %}{% set course = get_section(path=repo ~ "/_index.md") %}
+<a class="card" href="{{ course.path | safe }}"><div class="cardtop"><svg width="36" height="36" viewBox="0 0 36 36" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+{% if loop.index == 1 %}<path d="M4 7h28v20H15l-7 5v-5H4zM10 13l5 4-5 4m9 0h6"/>
+{% elif loop.index == 2 %}<path d="M12 9L3 18l9 9m12-18l9 9-9 9M21 5l-6 26"/>
+{% elif loop.index == 3 %}<rect x="7" y="7" width="22" height="22" rx="3"/><path d="M13 13h10v10H13zM13 3v4m10-4v4M13 29v4m10-4v4M3 13h4m-4 10h4m22-10h4m-4 10h4"/>
+{% else %}<circle cx="10" cy="7" r="4"/><circle cx="10" cy="29" r="4"/><circle cx="26" cy="8" r="4"/><path d="M10 11v14m16-13q0 8-8 8h-8"/>{% endif %}
+</svg><small>{{ course.extra.code }}　/　{{ course.pages | length }} 课</small></div><h3>{{ course.title }} <span>→</span></h3><p>{{ course.description }}</p></a>
+{% endfor %}
+</div>
+<div class="head"><h2>动手第一课</h2><a href="/faq/">新手常见问题 →</a></div>
+{% for repo in tracks %}{% set course = get_section(path=repo ~ "/_index.md") %}{% set item = course.pages | first %}
+<a class="lesson" href="{{ item.path | safe }}"><b>{{ item.extra.code }}</b><strong>{{ item.title }}</strong><span>{{ course.title }}</span> →</a>
+{% endfor %}
+</div>
+{% endblock body %}
