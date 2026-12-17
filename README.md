@@ -30,3 +30,5 @@ zola serve
 `sources/`、`content/`、`static/revisions.txt`、`public/` 为生成目录或文件，构建会替换其中的内容。手写专题放在 `pages/`，页面模板在 `templates/`。切勿将本地凭据提交到仓库。
 
 原创教程由沐宸AI · 皮哥及贡献者按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。站内教程按网页版式处理了路径和标题。各项目代码与引用材料遵循来源仓库许可，人物插画与标识不在教程授权范围内。
+
+工作流使用 Chrome 在 390 px 和 1440 px 宽度检查产物，测试搜索、跳转、目录与折叠答案。安装 Chrome 和 Node.js 后可在构建目录运行 `npm ci --ignore-scripts` 与 `npm test`。

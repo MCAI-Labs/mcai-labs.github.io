@@ -36,6 +36,11 @@ jobs:
       - name: Build and verify
         if: steps.sync.outputs.changed == 'true'
         run: bash scripts/build.sh
+      - name: Check desktop and mobile layout in Chrome
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm test
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.sync.outputs.changed == 'true'
         with:

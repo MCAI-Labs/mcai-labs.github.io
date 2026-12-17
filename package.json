@@ -1,0 +1,6 @@
+{
+  "name": "mcai-pages-checks",
+  "private": true,
+  "scripts": { "test": "node scripts/layout.mjs" },
+  "devDependencies": { "playwright-core": "1.56.1" }
+}

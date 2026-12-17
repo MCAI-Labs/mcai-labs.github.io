@@ -2,7 +2,6 @@
 title = "你好，我是皮哥"
 description = "在深圳做了 15 年研发，现在用 AI 和 Rust 重新学写代码。"
 +++
-<img src="/images/author.jpg" width="148" height="148" alt="皮哥漫画头像">
 
 我在微信公众号 **沐宸AI** 写研发故事，在 [MCAI Labs](https://github.com/MCAI-Labs) 放源码和可复现的实验。这个网站把两边串起来。你可以先看一个问题，再跑一遍程序，检查我的答案。
 

@@ -4,3 +4,6 @@
 /content/
 /static/revisions.txt
 .DS_Store
+
+/static/processed_images/
+/node_modules/

@@ -1,0 +1,2 @@
+{% set author = resize_image(path="assets/author.jpg", width=320, op="fit_width", format="webp", quality=84) %}
+<img src="{{ author.url | safe }}" width="148" height="148" alt="皮哥漫画头像">
