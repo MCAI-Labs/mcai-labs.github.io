@@ -12,7 +12,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
-    page.on('requestfailed', req => errors.push(req.url()));
+    page.on('requestfailed', req => errors.push([req.url(), req.failure()?.errorText]));
     await page.route('**/*', async route => {
       const url = new URL(route.request().url());
       const path = resolve(dir, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
@@ -21,6 +21,8 @@ try {
     });
     page.setDefaultTimeout(6000);
     const fits = async () => {
+      await page.waitForLoadState('load');
+      await page.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
     };
     await page.goto(root);
@@ -34,7 +36,7 @@ try {
     await page.locator('#hits a:visible').filter({hasText:'OS-001'}).first().click();
     await page.waitForURL(root + 'open-source-lab/os-001/');
     for (const link of ['open-source-lab/os-001/', 'ai-coding/ai-001/', 'rust-course/rs-001/', 'embedded-rust/er-001/']) {
-      await page.goto(root + link);
+      if (page.url() !== root + link) await page.goto(root + link);
       await fits();
       assert(await page.locator('article table').first().isVisible());
       assert(await page.locator('.codebox button').first().isVisible());
