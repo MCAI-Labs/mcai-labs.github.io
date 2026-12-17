@@ -8,3 +8,5 @@
 /static/processed_images/
 /node_modules/
 /scripts/__pycache__/
+/static/labs.wasm
+/static/projects.json

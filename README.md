@@ -13,15 +13,16 @@
 
 ## 新增一课
 
-在对应仓库的章节下添加小写编号目录，放入按[课程模板](https://github.com/MCAI-Labs/roadmap/blob/main/templates/lesson.md)撰写的 README.md。首行示例为 `# AI-002 · 课名`，接着提供中文摘要、English summary、实验表格、FAQ 与折叠参考解法。正文使用可信的 Markdown 和仓库内相对路径。栏目页自动列出新编号，首页保持每栏第一课。
+在对应仓库的章节下添加小写编号目录，放入按[课程模板](https://github.com/MCAI-Labs/roadmap/blob/main/templates/lesson.md)撰写的 README.md。首行示例为 `# AI-002 · 课名`，接着提供中文摘要、English summary、实验表格、FAQ 与折叠参考解法。正文使用可信的 Markdown 和仓库内相对路径。栏目页自动列出新编号，首页展示最近六篇。可在首个二级标题前单列 `**发布日期** 2026-12-17`，使用真实发布日期。首批四篇采用首次公开提交日期，缺日期的后续课程排在有日期的课程之后。
 
-网站仓库推送到 main 或手动运行工作流时立即构建。定时任务在每小时第 17 分钟检查四个来源，GitHub 可能延迟启动。若四个提交号与线上一致则跳过发布。同步、构建或链接检查失败时保留上一次成功部署。修复来源后可以手动运行。发布权限仅交给部署作业，无需额外个人令牌。
+网站仓库推送到 main 或手动运行工作流时立即构建。定时任务在每小时第 17 分钟检查四个来源，GitHub 可能延迟启动。若课程提交号和公开项目数据均与线上一致则跳过发布。同步、构建或链接检查失败时保留上一次成功部署。修复来源后可以手动运行。发布权限仅交给部署作业，无需额外个人令牌。
 
 ## 本地运行
 
 使用 Bash、GitHub CLI、Rust stable、Zola 0.23.6 和 Python 3。先让 gh 可以读取公开仓库。
 
 ```sh
+rustup target add wasm32-unknown-unknown
 bash scripts/sync.sh
 bash scripts/build.sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
@@ -41,8 +42,15 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 ## 阅读功能与域名配置
 
-- [RSS 订阅](https://www.mcai-labs.com/rss.xml) 提供全部正式课时的标题、摘要和原文链接。按课号从高到低排列，使用稳定的课程编号作为 GUID。仓库没有统一发布日期，订阅源不填推测日期。
+- [RSS 订阅](https://www.mcai-labs.com/rss.xml) 提供全部正式课时的标题、摘要和原文链接。按发布日期与课号倒序排列，使用稳定的课程编号作为 GUID。仓库没有统一发布日期，订阅源不填推测日期。
 - 按 `/` 搜索正文、示例代码、FAQ 与专题，多个词用空格分隔，回车打开首项。全文索引首次打开搜索时才下载，查询在浏览器内完成。
 - 教程按首页栏目顺序、栏内编号排列。文末提供相邻课时链接。窄屏可展开本课目录，进度条以正文为准。复制失败时选中代码供手动复制。
 - 网站构建、robots.txt、RSS、定时检查和测试从 `zola.toml` 的 `base_url` 获取 HTTPS 根地址。`bash scripts/preview-domain.sh` 在完整构建后用临时目录测试备用地址，不发布。正式迁移还需单独配置 DNS、GitHub Pages、站长平台和外部 README 链接。
 - 发布前使用隔离的 Chrome 检查构建产物。发布后运行 `npm test -- --live` 检查实际站点，剪贴板测试限于 CI 的临时浏览器。
+
+## 第七期 · 学习与实践
+
+- [学习路线](https://www.mcai-labs.com/roadmap/) 根据实际课时生成，课程难度、先修知识和实验映射见 `scripts/learning.py`。项目数据来自四个公开 GitHub 仓库，每次同步仅保存 Stars、Forks 和最近推送的 UTC 日期。
+- [在线实验](https://www.mcai-labs.com/labs/) 使用独立 Rust 模块 `labs/lib.rs`。先运行 `rustup target add wasm32-unknown-unknown`，再运行完整构建。AGENTS.md 仅做本地启发式检查，输入不保存。刷屏为按行模拟，不包含硬件时序。MQTT 采用 OS-001 版本的具体主题名规则。
+- [我的学习](https://www.mcai-labs.com/me/) 支持标记完成、收藏、继续阅读、导入和导出。课程与实验记录保存在当前站点的 localStorage，退出或隐藏页面时记录滚动位置。阅读设置单独保存，不包含在备份中。公众号入口提供搜索指引，未嵌入第三方统计。
+- 部署后 Chrome 验证三个宽度下的搜索、阅读、实验与本地数据恢复。质量检查使用 `python3 scripts/monitor.py` 检查 HTTPS、路径与 301，额外跳转发出警告，终点或状态异常会失败。发布后用 Lighthouse 12.8.2 检查首页和实验室，分数写入 Actions 摘要。没有内容变化的定时检查只执行跳转监测。

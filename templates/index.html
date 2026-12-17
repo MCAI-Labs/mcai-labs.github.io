@@ -4,10 +4,10 @@
 <div class="hero-text"><div class="mono"><i></i> MCAI LABS　/　皮哥的开源实验室</div>
 <h1>从一行提示词，<br>到一块<span>智慧屏。</span></h1>
 <p>跟着皮哥读源码、写 Rust、做实验。<br>每一课都可以在自己的电脑上动手验证。</p>
-<div class="actions"><a class="cta" href="/ai-coding/ai-001/">从 AI 编程开始 <b>→</b></a><a class="ghost" href="/smart-display/">做智慧屏 ↗</a></div></div>
+<div class="actions"><a class="cta" href="/ai-coding/ai-001/">从 AI 编程开始 <b>→</b></a><a class="ghost" href="/labs/">在线实验 →</a></div></div>
 </div></div>
 <div class="wrap home" id="courses">
-<div class="head"><h2>四个栏目</h2><a href="https://github.com/MCAI-Labs/roadmap">完整学习路线 ↗</a></div>
+<div class="head"><h2>四个栏目</h2><a href="/roadmap/">学习路线 →</a></div>
 <div class="cards">
 {% for repo in tracks %}{% set course = get_section(path=repo ~ "/_index.md") %}
 <a class="card" href="{{ course.path | safe }}"><div class="cardtop"><svg width="36" height="36" viewBox="0 0 36 36" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
@@ -18,9 +18,12 @@
 </svg><small>{{ course.extra.code }}　/　{{ course.pages | length }} 课</small></div><h3>{{ course.title }} <span>→</span></h3><p>{{ course.description }}</p></a>
 {% endfor %}
 </div>
-<div class="head"><h2>动手第一课</h2><a href="/faq/">新手常见问题 →</a></div>
-{% for repo in tracks %}{% set course = get_section(path=repo ~ "/_index.md") %}{% set item = course.pages | first %}
-<a class="lesson" href="{{ item.path | safe }}"><b>{{ item.extra.code }}</b><strong>{{ item.title }}</strong><span>{{ course.title }}</span> →</a>
-{% endfor %}
+<div class="head"><h2>最新教程</h2><a href="/roadmap/">全部教程 →</a></div>
+<!-- latest -->
+<div class="head"><h2>在线实验室</h2><a href="/labs/">进入实验室 →</a></div>
+<!-- experiments -->
+<a class="feature" href="/smart-display/"><small>专题　/　从零做一块智慧屏</small><h2>一帧画面，能用多少内存？ →</h2>先算字节，再模拟分行写入。两课都只需一台电脑。</a>
+<div class="head"><h2>开源项目</h2><a href="/projects/">查看项目 →</a></div>
+<!-- projects -->
 </div>
 {% endblock body %}

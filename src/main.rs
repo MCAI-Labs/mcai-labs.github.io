@@ -139,6 +139,12 @@ fn main() {
             .expect("missing summary")
             .trim()
             .replace('`', "");
+        let published = b
+            .lines()
+            .take_while(|line| !line.starts_with("## "))
+            .find_map(|line| line.strip_prefix("**发布日期**"))
+            .unwrap_or_default()
+            .trim();
         let number = id[3..].parse::<usize>().unwrap();
         let mut code = false;
         let body = b
@@ -162,7 +168,7 @@ fn main() {
             .collect::<Vec<_>>()
             .join("\n");
         assert!(!code, "unclosed code block {id}");
-        fs::write(dest,format!("+++\ntitle = {title:?}\ndescription = {summary:?}\nweight = {number}\n[extra]\ncode = {id:?}\nsource = {source:?}\nrepo = {repo:?}\nrev = {sha:?}\n+++\n{body}\n")).unwrap();
+        fs::write(dest,format!("+++\ntitle = {title:?}\ndescription = {summary:?}\nweight = {number}\n[extra]\ncode = {id:?}\npublished = {published:?}\nsource = {source:?}\nrepo = {repo:?}\nrev = {sha:?}\n+++\n{body}\n")).unwrap();
         println!("{id} {title}");
     }
 }

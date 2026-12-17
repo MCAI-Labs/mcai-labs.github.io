@@ -7,11 +7,13 @@
 <h1>{{ page.title }}</h1>
 {% set tree = "/tree/" ~ page.extra.rev ~ "/" %}
 <p class="crumb"><a href="/about/">皮哥</a> · <a data-revision="{{ page.extra.rev }}" href="{{ page.extra.source | replace(from="/tree/main/", to=tree) | safe }}">本课源码快照 {{ page.extra.rev | truncate(length=7, end="") }}</a> · <a href="#cite">引用本课</a></p>
+<div class="tools" id="lesson-tools" data-code="{{ page.extra.code | lower }}"><button id="save">收藏</button><button id="done">标记完成</button><button id="resume" hidden>继续阅读</button><!-- lab-link --></div>
 <details class="toc"><summary>本课目录</summary>{% for h in page.toc %}<a href="#{{ h.id | safe }}">{{ h.title }}</a>{% endfor %}</details>
 <article>{{ page.content | safe }}</article>
 <section id="cite"><h2>引用本课</h2>
 <p>皮哥，《{{ page.title }}》，沐宸AI · {{ page.extra.code }}。<a href="{{ page.permalink | safe }}">原文</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">教程 CC BY 4.0</a>。引用实验结果时请附上<a href="{{ page.extra.source | replace(from="/tree/main/", to=tree) | safe }}">对应版本</a>。</p></section>
 <a class="source" href="{{ page.extra.source | safe }}">在 GitHub 查看本课源码与配套文件 ↗</a>
+<div class="tools"><button id="share">复制分享链接</button><a href="/about/#wechat">微信搜索「沐宸AI」关注皮哥</a><!-- lab-link --></div>
 <!-- lesson-navigation -->
 </div>
 <aside><strong>本课目录</strong>{% for h in page.toc %}<a href="#{{ h.id | safe }}">{{ h.title }}</a>{% endfor %}<a class="crumb" href="{{ page.extra.source | safe }}">GitHub ↗</a></aside></div>

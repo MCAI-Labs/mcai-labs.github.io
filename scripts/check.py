@@ -114,3 +114,10 @@ for i, path in enumerate(lessons):
         actual = re.findall(f'<a rel="{rel}" href="([^"]+)"', html)
         assert actual == ([lessons[j]] if 0 <= j < len(lessons) else []), path
 print(f"Verified {len(docs)} search documents, {len(items)} RSS items and adjacent links.")
+
+catalog = json.loads((root / "lessons.json").read_text())
+assert {item["url"] for item in catalog.values()} == set(lessons)
+assert {"ai-001","rs-001","er-001","os-001"} <= pages["/labs/"]
+assert (root / "labs.wasm").read_bytes().startswith(b"\x00asm")
+assert len(json.loads((root / "projects.json").read_text())) == 4
+print("Verified lesson catalog, project data and WASM artifact.")

@@ -3,6 +3,7 @@ import json
 from html.parser import HTMLParser
 from pathlib import Path
 from reading import build_reading
+from learning import compile_learning
 
 ROOT = Path("public")
 
@@ -31,6 +32,7 @@ def encode(graph):
 
 def build():
     pages = {p: Metadata(p.read_text()) for p in sorted(ROOT.rglob("index.html"))}
+    compile_learning(ROOT, pages)
     navigation = build_reading(ROOT, pages)
     home = pages[ROOT / "index.html"].meta
     base = home["og:url"]
@@ -65,6 +67,8 @@ def build():
                        "publisher": {"@id": org["@id"]}, "image": meta["og:image"],
                        "license": "https://creativecommons.org/licenses/by/4.0/",
                        "version": data.rev, "isBasedOn": data.snapshot}
+            if "article:published_time" in meta:
+                article["datePublished"] = meta["article:published_time"]
             doc["mainEntity"] = {"@id": article["@id"]}
             graph.extend([author, article])
             lessons.append(f"- [{name}]({url}): {meta['description']} [源码快照]({data.snapshot})")

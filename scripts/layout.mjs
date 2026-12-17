@@ -1,3 +1,4 @@
+import { testLearning } from "./learning.mjs";
 // Regression tests for our own Pages artifact in the isolated CI runner.
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -25,7 +26,7 @@ try {
     page.setDefaultTimeout(live ? 15000 : 6000);
     await page.context().grantPermissions(['clipboard-read','clipboard-write'], {origin: root});
     const fits = async () => {
-      await page.waitForLoadState('load');
+      await page.waitForLoadState('networkidle');
       await page.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
     };
@@ -102,6 +103,7 @@ try {
       assert(JSON.parse(graph)['@graph'].some(node => node.url === url));
       await fits();
     }
+    await testLearning(page,root,fits);
     assert.deepEqual(errors, []);
     console.log(width, 'px passed: layout, full-text search, pager, contents, clipboard, progress and lessons');
     await page.close();

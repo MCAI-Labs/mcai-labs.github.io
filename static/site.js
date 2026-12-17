@@ -51,7 +51,7 @@ async function openSearch() {
 trigger.hidden = false;
 trigger.onclick = openSearch;
 document.addEventListener('keydown', e => {
-  if (e.key === '/' && !search.open && !e.metaKey && !e.ctrlKey && !e.isComposing) {
+  if (!e.target.matches('input, textarea, select, [contenteditable]') && e.key === '/' && !search.open && !e.metaKey && !e.ctrlKey && !e.isComposing) {
     e.preventDefault();
     openSearch();
   }

@@ -6,5 +6,6 @@
 {% if section.pages %}{% for lesson in section.pages %}
 <a class="entry" href="{{ lesson.path | safe }}"><b>{{ lesson.extra.code }}</b><h2>{{ lesson.title }} →</h2><p>{{ lesson.description }}</p></a>
 {% endfor %}{% endif %}
+{% if section.path == "/labs/" %}{% include "labs.html" %}{% elif section.path == "/me/" %}{% include "me.html" %}{% elif section.path == "/roadmap/" %}<!-- roadmap -->{% elif section.path == "/about/" %}<section class="bench" id="wechat"><strong>微信公众号 · 沐宸AI</strong><p>打开微信，搜索「沐宸AI」，选择公众号，关注皮哥的研发故事。</p></section>{% endif %}
 <article>{% if section.path == "/about/" %}{% include "portrait.html" %}{% endif %}{{ section.content | safe }}</article></div>
 {% endblock body %}

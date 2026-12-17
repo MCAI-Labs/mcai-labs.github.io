@@ -1,0 +1,32 @@
+<p class="crumb" id="engine" role="status">正在加载 Rust 实验…</p>
+<noscript>请启用 JavaScript 和 WebAssembly 运行实验。</noscript>
+<div class="tools">{% for id in ["ai-001","rs-001","er-001","os-001"] %}<a href="#{{ id }}">{{ id | upper }}</a>{% endfor %}</div>
+<section class="bench" id="ai-001">
+<small>AI-001　/　任务说明</small><h2>AGENTS.md 自检</h2>
+<label>粘贴项目约定<textarea rows="5" maxlength="30000" spellcheck="false">仅修改 src/ 下的模块。
+运行 cargo test，验收标准是所有测试通过。</textarea></label>
+<p>按关键词和重复行检查，未命中时请结合项目复核。</p>
+</section>
+<section class="bench" id="rs-001">
+<small>RS-001　/　内存预算</small><h2>帧缓冲计算器</h2>
+<div class="fields">
+<label>宽度 · px<input id="fw" type="number" min="1" max="16384" value="320"></label>
+<label>高度 · px<input id="fh" type="number" min="1" max="16384" value="240"></label>
+<label>像素格式<select id="format"><option value="2">RGB565</option><option value="3">RGB888</option><option value="4">RGBA8888</option></select></label>
+<label>缓冲数量<select id="buffers"><option value="2">双缓冲</option><option value="1">单缓冲</option></select></label>
+</div><p>按紧密排列计算，不计行对齐和驱动开销。</p>
+</section>
+<section class="bench" id="er-001">
+<small>ER-001　/　分批传输</small><h2>智慧屏刷屏模拟器</h2>
+<label>每批像素数 · 1 至 64<input id="batch" type="range" min="1" max="64" value="32"></label>
+<canvas width="768" height="96" aria-label="64 × 8 像素写入模拟"></canvas>
+<button id="play">逐批写入</button> <span id="step"></span>
+<p>每行单独分批，橙蓝交替表示不同批次。动画只显示写入顺序，不代表实机耗时。</p>
+</section>
+<section class="bench" id="os-001">
+<small>OS-001　/　协议边界</small><h2>MQTT Topic 校验器</h2>
+<label>发布主题名<input id="topic" maxlength="2048" spellcheck="false" value="devices/screen/001/status"></label>
+<p>采用本课 MoteMQ 版本的 512 字节限制。这里仅校验具体主题名，不解析主题别名或订阅过滤器。</p>
+</section>
+<a class="crumb" href="https://github.com/MCAI-Labs/mcai-labs.github.io/blob/main/labs/lib.rs">查看四个实验的 Rust 源码 ↗</a>
+<script defer src="/labs.js?v=7"></script>

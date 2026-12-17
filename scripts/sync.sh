@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p sources
+python3 scripts/projects.py
 manifest=static/revisions.txt
 : > "$manifest"
 for repo in ai-coding rust-course embedded-rust open-source-lab; do
@@ -10,6 +11,7 @@ for repo in ai-coding rust-course embedded-rust open-source-lab; do
   echo "$repo $sha" >> "$manifest"
 done
 if [[ "${GITHUB_EVENT_NAME:-}" == schedule ]] &&
+  curl -fsSL --max-time 15 "$(python3 scripts/site_url.py)projects.json" | cmp -s static/projects.json - &&
   curl -fsSL --max-time 15 "$(python3 scripts/site_url.py)revisions.txt" | cmp -s "$manifest" -; then
   echo "No new lessons or revisions."
   echo "changed=false" >> "$GITHUB_OUTPUT"

@@ -36,6 +36,7 @@ jobs:
       - name: Build and verify
         if: steps.sync.outputs.changed == 'true'
         run: |
+          rustup target add wasm32-unknown-unknown
           bash scripts/build.sh
           bash scripts/preview-domain.sh
       - name: Check desktop and mobile layout in Chrome
@@ -75,3 +76,20 @@ jobs:
           npm ci --ignore-scripts --no-fund --no-audit
           curl -fsSL --retry 5 --retry-all-errors --max-time 15 "$(python3 scripts/site_url.py)rss.xml" -o "$RUNNER_TEMP/rss.xml"
           npm test -- --live
+
+  quality:
+    needs: [build, deploy]
+    if: always() && !cancelled() && (needs.deploy.result == 'success' || (github.event_name == 'schedule' && needs.build.outputs.changed == 'false'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check HTTPS and redirect chains
+        run: python3 scripts/monitor.py
+      - name: Audit homepage and labs after release
+        if: needs.deploy.result == 'success'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/audit" --no-save --ignore-scripts --no-audit --no-fund lighthouse@12.8.2
+          PATH="$RUNNER_TEMP/audit/node_modules/.bin:$PATH" bash scripts/audit.sh
