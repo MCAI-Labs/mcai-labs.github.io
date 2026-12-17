@@ -1,5 +1,5 @@
-{% set hero = resize_image(path="assets/lab.jpg", width=1440, op="fit_width", format="webp", quality=81) %}
-{% set small = resize_image(path="assets/lab.jpg", width=800, op="fit_width", format="webp", quality=78) %}
+{% set hero = resize_image(path="assets/lab.jpg", width=1280, op="fit_width", format="webp", quality=76) %}
+{% set small = resize_image(path="assets/lab.jpg", width=640, op="fit_width", format="webp", quality=69) %}
 {% set logo = resize_image(path="assets/logo.png", width=96, op="fit_width", format="png") %}
 {% set tracks = ["ai-coding","rust-course","embedded-rust","open-source-lab"] %}
 {% set title = "沐宸AI · 皮哥的开源实验室 | AI 编程、Rust 与嵌入式教程" %}
@@ -11,6 +11,8 @@
 {% if not page and not section %}{% set title = "404 · 没找到这一页 | 沐宸AI" %}<meta name="robots" content="noindex">{% endif %}
 <title>{{ title }}</title><meta name="description" content="{{ desc }}">
 {% if section and section.path == "/" %}
+<link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-width:720px)" href="{{ small.url | safe }}">
+<link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(width > 720px)" href="{{ hero.url | safe }}">
 <meta name="google-site-verification" content="hPxwVdpMRb8JDqGus67ytjqA2HbLe9WUd-ysIlk_Fzw">
 <meta name="msvalidate.01" content="E9FE08DDC3CE2E73A2B19C258AD09BDA">
 {% endif %}

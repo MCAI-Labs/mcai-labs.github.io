@@ -36,6 +36,10 @@ try {
     assert(await page.locator('.brand img').evaluate(img => img.naturalWidth > 0));
     const art = await page.locator('.hero').evaluate(el => getComputedStyle(el,'::before').backgroundImage);
     assert(art.includes('.webp'));
+    const preload = await page.evaluate(() => [...document.querySelectorAll('link[rel=preload][as=image]')]
+      .filter(link => matchMedia(link.media).matches && link.fetchPriority === 'high').map(link => link.href));
+    assert.equal(preload.length,1);
+    assert(art.includes(preload[0]));
     await page.getByRole('button', {name:'搜索教程'}).click();
     const field = page.getByRole('searchbox');
     await field.fill('valid_topic_name 0x90');
