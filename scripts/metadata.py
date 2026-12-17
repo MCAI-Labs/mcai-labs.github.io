@@ -2,6 +2,7 @@
 import json
 from html.parser import HTMLParser
 from pathlib import Path
+from reading import build_reading
 
 ROOT = Path("public")
 
@@ -30,6 +31,7 @@ def encode(graph):
 
 def build():
     pages = {p: Metadata(p.read_text()) for p in sorted(ROOT.rglob("index.html"))}
+    navigation = build_reading(ROOT, pages)
     home = pages[ROOT / "index.html"].meta
     base = home["og:url"]
     org = {"@type": "Organization", "@id": base + "#org", "name": "沐宸AI",
@@ -78,7 +80,7 @@ def build():
                           "itemListElement": [
                               {"@type": "ListItem", "position": n, "name": title, "item": link}
                               for n, (title, link) in enumerate(trail, 1)]})
-        html = path.read_text()
+        html = path.read_text().replace("<!-- lesson-navigation -->", navigation.get(path, ""))
         block = '<script type="application/ld+json">' + encode(graph) + '</script>'
         path.write_text(html.replace("</head>", block + "</head>", 1))
     lines = ["# 沐宸AI", "", "> " + home["description"], "",

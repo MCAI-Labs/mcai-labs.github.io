@@ -10,7 +10,7 @@ for repo in ai-coding rust-course embedded-rust open-source-lab; do
   echo "$repo $sha" >> "$manifest"
 done
 if [[ "${GITHUB_EVENT_NAME:-}" == schedule ]] &&
-  curl -fsSL --max-time 15 https://mcai-labs.github.io/revisions.txt | cmp -s "$manifest" -; then
+  curl -fsSL --max-time 15 "$(python3 scripts/site_url.py)revisions.txt" | cmp -s "$manifest" -; then
   echo "No new lessons or revisions."
   echo "changed=false" >> "$GITHUB_OUTPUT"
   exit 0

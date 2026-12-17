@@ -4,22 +4,26 @@ import assert from 'node:assert/strict';
 import { resolve, sep } from 'node:path';
 import { readFileSync } from 'node:fs';
 
-const root = 'https://mcai-labs.github.io/';
+import { execFileSync } from 'node:child_process';
+
+const root = execFileSync('python3', ['scripts/site_url.py'], {encoding:'utf8'}).trim();
+const live = process.argv.includes('--live');
 const dir = resolve('public');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
-  for (const width of [390, 1440]) {
+  for (const width of [360, 390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
     page.on('requestfailed', req => errors.push([req.url(), req.failure()?.errorText]));
-    await page.route('**/*', async route => {
+    if (!live) await page.route('**/*', async route => {
       const url = new URL(route.request().url());
       const path = resolve(dir, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
       if (url.origin !== new URL(root).origin || !path.startsWith(dir + sep)) return route.abort();
       await route.fulfill({ path });
     });
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(live ? 15000 : 6000);
+    await page.context().grantPermissions(['clipboard-read','clipboard-write'], {origin: root});
     const fits = async () => {
       await page.waitForLoadState('load');
       await page.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
@@ -32,17 +36,37 @@ try {
     const art = await page.locator('.hero').evaluate(el => getComputedStyle(el,'::before').backgroundImage);
     assert(art.includes('.webp'));
     await page.getByRole('button', {name:'搜索教程'}).click();
-    await page.getByRole('searchbox').fill('OS-001');
+    const field = page.getByRole('searchbox');
+    await field.fill('valid_topic_name 0x90');
+    await page.locator('#hits a[href="/open-source-lab/os-001/"] span').waitFor();
+    await field.fill('mcai-no-such-page-987654');
+    assert.equal(await page.locator('#hits a').count(),0);
+    await field.fill('OS-001');
     await page.locator('#hits a:visible').filter({hasText:'OS-001'}).first().click();
     await page.waitForURL(root + 'open-source-lab/os-001/');
     for (const link of ['open-source-lab/os-001/', 'ai-coding/ai-001/', 'rust-course/rs-001/', 'embedded-rust/er-001/']) {
       if (page.url() !== root + link) await page.goto(root + link);
       await fits();
+      const progress = page.locator('#reading-progress');
+      assert.equal(await progress.evaluate(el => el.value),0);
+      if (width <= 960) {
+        await page.locator('.toc summary').click();
+        await page.locator('.toc a').first().click();
+        assert(page.url().includes('#'));
+        assert(!await page.locator('.toc[open]').count());
+      }
       await page.locator('a[href="#cite"]').click();
+      await page.waitForFunction(() => document.querySelector('#reading-progress').value > 99);
+      assert(await page.locator('.pager a').count() >= 1);
       await page.locator('#cite').waitFor({ state: 'visible' });
       assert(page.url().endsWith('#cite'));
       assert(await page.locator('article table').first().isVisible());
       assert(await page.locator('.codebox button').first().isVisible());
+      const copy = page.locator('.codebox button').first();
+      await copy.click();
+      await page.getByText('已复制 ✓',{exact:true}).waitFor();
+      const copied = await page.evaluate(() => navigator.clipboard.readText());
+      assert(copied && copied === await page.locator('.codebox pre').first().textContent());
       await page.locator('article summary').first().click();
       assert(await page.locator('article details[open] p').first().isVisible());
       if (width > 960) {
@@ -50,14 +74,36 @@ try {
         assert(page.url().includes('#'));
       }
     }
-    for (const [, url] of readFileSync('public/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const prev = page.locator('.pager [rel="prev"]');
+    const previous = new URL(await prev.getAttribute('href'),root).href;
+    await prev.click();
+    await page.waitForURL(previous);
+    await fits();
+    await page.locator('.pager [rel="next"]').click();
+    await page.waitForURL(root+'embedded-rust/er-001/');
+    await fits();
+    if (!live) {
+      // Exercise unsupported clipboard APIs in this isolated test page.
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
+      await page.locator('.codebox button').first().click();
+      await page.getByText('已选中，请手动复制',{exact:true}).waitFor();
+      assert(await page.evaluate(() => getSelection().toString().length > 0));
+    }
+    assert.equal(await page.locator('.rss').getAttribute('href'),'/rss.xml');
+    if (live) {
+      const feed = await page.request.get(root+'rss.xml');
+      assert(feed.ok() && (await feed.text()).includes('<rss '));
+    }
+    const sitemap = live ? await (await page.request.get(root+'sitemap.xml')).text() : readFileSync('public/sitemap.xml','utf8');
+    assert(sitemap.includes('<loc>'+root+'</loc>'));
+    for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
       await page.goto(url);
       const graph = await page.locator('script[type="application/ld+json"]').textContent();
       assert(JSON.parse(graph)['@graph'].some(node => node.url === url));
       await fits();
     }
     assert.deepEqual(errors, []);
-    console.log(width, 'px passed: page widths, artwork, search, navigation and lessons');
+    console.log(width, 'px passed: layout, full-text search, pager, contents, clipboard, progress and lessons');
     await page.close();
   }
 } finally { await browser.close(); }

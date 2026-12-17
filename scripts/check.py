@@ -8,7 +8,8 @@ from urllib.parse import urljoin, urlsplit, unquote
 import xml.etree.ElementTree as ET
 
 root = Path("public")
-site = "https://mcai-labs.github.io/"
+from site_url import site_url
+site = site_url()
 pages = {}
 links = []
 
@@ -28,7 +29,7 @@ class Page(HTMLParser):
         for key in ("href", "src"):
             if key in a:
                 target = urlsplit(urljoin(self.url, a[key]))
-                if target.netloc == "mcai-labs.github.io":
+                if target.netloc == urlsplit(site).netloc:
                     links.append((self.url, unquote(target.path), unquote(target.fragment)))
 
 for file in root.rglob("index.html"):
@@ -94,3 +95,22 @@ for path in pages:
         assert data.snapshot.startswith(f"https://github.com/MCAI-Labs/{repo}/tree/{sha}/")
         assert "cite" in pages[path] and article["license"] in html
 print(f"Verified {len(pages)} JSON-LD graphs, {articles} pinned articles, social previews and llms.txt.")
+
+from reading import lesson_order
+lessons = sorted((p for p in pages if p.count("/") == 3), key=lambda p: lesson_order(Path(p) / "index.html"))
+docs = json.loads((root / "search.json").read_text())
+assert len(docs) == len(pages) and {d["path"] for d in docs} == set(pages)
+assert all(d["title"] and d["text"] for d in docs)
+assert {d["path"] for d in docs if d["lesson"]} == set(lessons)
+feed = ET.parse(root / "rss.xml").getroot()
+items = feed.findall("channel/item")
+assert feed.findtext("channel/link") == site and len(items) == len(lessons)
+assert {i.findtext("link") for i in items} == {urljoin(site,p) for p in lessons}
+assert len({i.findtext("guid") for i in items}) == len(items)
+for i, path in enumerate(lessons):
+    html = (root / path.strip("/") / "index.html").read_text()
+    assert 'type="application/rss+xml"' in html and site + "rss.xml" in html
+    for rel, j in [("prev",i-1), ("next",i+1)]:
+        actual = re.findall(f'<a rel="{rel}" href="([^"]+)"', html)
+        assert actual == ([lessons[j]] if 0 <= j < len(lessons) else []), path
+print(f"Verified {len(docs)} search documents, {len(items)} RSS items and adjacent links.")
