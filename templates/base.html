@@ -2,16 +2,23 @@
 {% set small = resize_image(path="assets/lab.jpg", width=800, op="fit_width", format="webp", quality=78) %}
 {% set logo = resize_image(path="assets/logo.png", width=96, op="fit_width", format="png") %}
 {% set tracks = ["ai-coding","rust-course","embedded-rust","open-source-lab"] %}
-{% set title = "沐宸AI · 皮哥的开源实验室" %}
+{% set title = "沐宸AI · 皮哥的开源实验室 | AI 编程、Rust 与嵌入式教程" %}
 {% set desc = config.description %}
-{% if page %}{% set title = page.title ~ " | 沐宸AI" %}{% set desc = page.description %}{% elif section and section.path != "/" %}{% set title = section.title ~ " | 沐宸AI" %}{% set desc = section.description %}{% endif %}
+{% if page %}{% set title = page.extra.code ~ " · " ~ page.title ~ " | 沐宸AI" %}{% set desc = page.description %}{% elif section and section.path != "/" %}{% set title = section.title ~ " | 沐宸AI" %}{% set desc = section.description %}{% endif %}
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% if not page and not section %}{% set title = "404 · 没找到这一页 | 沐宸AI" %}<meta name="robots" content="noindex">{% endif %}
 <title>{{ title }}</title><meta name="description" content="{{ desc }}">
 {% if current_url %}<link rel="canonical" href="{{ current_url | safe }}"><meta property="og:url" content="{{ current_url | safe }}">{% endif %}
 <meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ desc }}">
-<meta property="og:image" content="{{ hero.url | safe }}">
+{% set cover = resize_image(path="assets/lab.jpg", width=1200, height=630, op="fill", format="jpg", quality=84) %}
+<meta property="og:image" content="{{ cover.url | safe }}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="沐宸AI 开源实验室的智慧屏工作台">
+<meta property="og:site_name" content="沐宸AI"><meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+{% if page %}<meta name="author" content="皮哥"><meta name="citation_title" content="{{ page.title }}">{% endif %}
 <meta property="og:type" content="{% if page %}article{% else %}website{% endif %}">
 <link rel="icon" href="{{ logo.url | safe }}"><link rel="stylesheet" href="/site.css?v=2">
 <script defer src="/site.js"></script>

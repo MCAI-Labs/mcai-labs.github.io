@@ -1,4 +1,7 @@
 """Verify the rendered artifact, including links that only exist after Zola runs."""
+import json
+import re
+from metadata import Metadata, encode
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
@@ -45,3 +48,47 @@ urls = {e.text for e in ET.parse(root / "sitemap.xml").iter() if e.tag.endswith(
 assert len(pages) >= 14
 assert all(urljoin(site, path) in urls for path in pages)
 print(f"Verified {len(pages)} pages, {len(links)} internal links and sitemap.")
+
+# Keep the public discovery files, visible content and citations consistent.
+
+index = (root / "llms.txt").read_text()
+revisions = dict(line.split() for line in (root / "revisions.txt").read_text().splitlines())
+assert urls == {urljoin(site, path) for path in pages}
+assert "Sitemap: " + site + "sitemap.xml" in (root / "robots.txt").read_text()
+assert Metadata((root / "404.html").read_text()).meta["robots"] == "noindex"
+assert "</script>" not in encode([{"headline": "</script>"}])
+titles, descriptions = set(), set()
+articles = 0
+for path in pages:
+    html = (root / path.strip("/") / "index.html").read_text()
+    data = Metadata(html)
+    m = data.meta
+    url = urljoin(site, path)
+    assert m["og:url"] == url and f"]({url})" in index, url
+    assert m["og:title"] and m["og:title"] not in titles, url
+    assert m["description"] and m["description"] not in descriptions, url
+    titles.add(m["og:title"])
+    descriptions.add(m["description"])
+    assert m["twitter:card"] == "summary_large_image"
+    assert m["og:image"].startswith(site) and (root / m["og:image"][len(site):]).is_file()
+    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+    assert len(blocks) == 1, url
+    graph = json.loads(blocks[0])["@graph"]
+    nodes = {item["@type"]: item for item in graph}
+    assert nodes["WebSite"]["url"] == site and nodes["Organization"]["name"] == "沐宸AI"
+    assert any(n["@id"] == url + "#page" and n["description"] == m["description"] for n in graph)
+    if path != "/":
+        crumbs = nodes["BreadcrumbList"]["itemListElement"]
+        assert crumbs[-1]["item"] == url and all(c["item"] in urls for c in crumbs), url
+    if path.count("/") == 3:
+        articles += 1
+        article = nodes["Article"]
+        repo = path.split("/")[1]
+        sha = revisions[repo]
+        assert len(crumbs) == 3 and crumbs[1]["item"] == site + repo + "/"
+        assert article["headline"] == m["citation_title"] and nodes["Person"]["name"] == m["author"]
+        assert article["version"] == sha and re.fullmatch("[0-9a-f]{40}", sha)
+        assert article["isBasedOn"] == data.snapshot and data.snapshot in index
+        assert data.snapshot.startswith(f"https://github.com/MCAI-Labs/{repo}/tree/{sha}/")
+        assert "cite" in pages[path] and article["license"] in html
+print(f"Verified {len(pages)} JSON-LD graphs, {articles} pinned articles, social previews and llms.txt.")

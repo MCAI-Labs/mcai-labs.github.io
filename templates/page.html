@@ -2,9 +2,13 @@
 {% block body %}
 {% set course = get_section(path=page.extra.repo ~ "/_index.md") %}
 <div class="wrap reading"><div class="paper">
-<a class="crumb" href="{{ course.path | safe }}">← {{ course.title }}</a>　<b>{{ page.extra.code }}</b>
+<div role="navigation" aria-label="面包屑" class="crumb"><a href="/">首页</a> / <a href="{{ course.path | safe }}">{{ course.title }}</a> / <b aria-current="page">{{ page.extra.code }}</b></div>
 <h1>{{ page.title }}</h1>
+{% set tree = "/tree/" ~ page.extra.rev ~ "/" %}
+<p class="crumb"><a href="/about/">皮哥</a> · <a data-revision="{{ page.extra.rev }}" href="{{ page.extra.source | replace(from="/tree/main/", to=tree) | safe }}">本课源码快照 {{ page.extra.rev | truncate(length=7, end="") }}</a> · <a href="#cite">引用本课</a></p>
 <article>{{ page.content | safe }}</article>
+<section id="cite"><h2>引用本课</h2>
+<p>皮哥，《{{ page.title }}》，沐宸AI · {{ page.extra.code }}。<a href="{{ page.permalink | safe }}">原文</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">教程 CC BY 4.0</a>。引用实验结果时请附上<a href="{{ page.extra.source | replace(from="/tree/main/", to=tree) | safe }}">对应版本</a>。</p></section>
 <a class="source" href="{{ page.extra.source | safe }}">在 GitHub 查看本课源码与配套文件 ↗</a></div>
 <aside><strong>本课目录</strong>{% for h in page.toc %}<a href="#{{ h.id | safe }}">{{ h.title }}</a>{% endfor %}<a class="crumb" href="{{ page.extra.source | safe }}">GitHub ↗</a></aside></div>
 {% endblock body %}

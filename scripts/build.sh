@@ -7,4 +7,5 @@ rm -rf content
 cp -R pages content
 cargo run --locked
 zola build
+python3 scripts/metadata.py
 python3 scripts/check.py

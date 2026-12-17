@@ -38,6 +38,9 @@ try {
     for (const link of ['open-source-lab/os-001/', 'ai-coding/ai-001/', 'rust-course/rs-001/', 'embedded-rust/er-001/']) {
       if (page.url() !== root + link) await page.goto(root + link);
       await fits();
+      await page.locator('a[href="#cite"]').click();
+      await page.locator('#cite').waitFor({ state: 'visible' });
+      assert(page.url().endsWith('#cite'));
       assert(await page.locator('article table').first().isVisible());
       assert(await page.locator('.codebox button').first().isVisible());
       await page.locator('article summary').first().click();
@@ -49,6 +52,8 @@ try {
     }
     for (const [, url] of readFileSync('public/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) {
       await page.goto(url);
+      const graph = await page.locator('script[type="application/ld+json"]').textContent();
+      assert(JSON.parse(graph)['@graph'].some(node => node.url === url));
       await fits();
     }
     assert.deepEqual(errors, []);
