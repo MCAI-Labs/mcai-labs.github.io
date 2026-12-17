@@ -1,15 +1,15 @@
 # 沐宸AI · MCAI Labs
 
-[沐宸AI 技术网站](https://mcai-labs.github.io/) · [GitHub 组织主页](https://github.com/MCAI-Labs) · [学习导航](https://github.com/MCAI-Labs/roadmap) · [部署记录](https://github.com/MCAI-Labs/mcai-labs.github.io/actions/workflows/pages.yml)
+[沐宸AI 技术网站](https://www.mcai-labs.com/) · [GitHub 组织主页](https://github.com/MCAI-Labs) · [学习导航](https://github.com/MCAI-Labs/roadmap) · [部署记录](https://github.com/MCAI-Labs/mcai-labs.github.io/actions/workflows/pages.yml)
 
-教程以四个公开仓库的 `main` 为准。Rust 读取编号课时，转换相对链接并生成 Zola 内容。站点不执行教程代码。页面署名与源码入口保留，发布版本见 [revisions.txt](https://mcai-labs.github.io/revisions.txt)。
+教程以四个公开仓库的 `main` 为准。Rust 读取编号课时，转换相对链接并生成 Zola 内容。站点不执行教程代码。页面署名与源码入口保留，发布版本见 [revisions.txt](https://www.mcai-labs.com/revisions.txt)。
 
 | 栏目 | 课时目录示例 | 站内地址 |
 | --- | --- | --- |
-| [AI 编程实战](https://github.com/MCAI-Labs/ai-coding) | ai-001-agents-md | [AI-001 在线阅读](https://mcai-labs.github.io/ai-coding/ai-001/) |
-| [Rust 100 讲](https://github.com/MCAI-Labs/rust-course) | rs-001-hello-display | [RS-001 在线阅读](https://mcai-labs.github.io/rust-course/rs-001/) |
-| [Rust 嵌入式](https://github.com/MCAI-Labs/embedded-rust) | er-001-screen-refresh | [ER-001 在线阅读](https://mcai-labs.github.io/embedded-rust/er-001/) |
-| [开源工坊](https://github.com/MCAI-Labs/open-source-lab) | os-001-topic-name | [OS-001 在线阅读](https://mcai-labs.github.io/open-source-lab/os-001/) |
+| [AI 编程实战](https://github.com/MCAI-Labs/ai-coding) | ai-001-agents-md | [AI-001 在线阅读](https://www.mcai-labs.com/ai-coding/ai-001/) |
+| [Rust 100 讲](https://github.com/MCAI-Labs/rust-course) | rs-001-hello-display | [RS-001 在线阅读](https://www.mcai-labs.com/rust-course/rs-001/) |
+| [Rust 嵌入式](https://github.com/MCAI-Labs/embedded-rust) | er-001-screen-refresh | [ER-001 在线阅读](https://www.mcai-labs.com/embedded-rust/er-001/) |
+| [开源工坊](https://github.com/MCAI-Labs/open-source-lab) | os-001-topic-name | [OS-001 在线阅读](https://www.mcai-labs.com/open-source-lab/os-001/) |
 
 ## 新增一课
 
@@ -35,13 +35,13 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 ## 搜索与引用
 
-完整构建在 Zola 输出后运行 `scripts/metadata.py`，从同一份页面元数据生成 JSON-LD 和[文本索引](https://mcai-labs.github.io/llms.txt)。单独执行 `zola serve` 仅供预览模板。教程引用页展示对应仓库快照，提交号来自[同步清单](https://mcai-labs.github.io/revisions.txt)，不代表教程的首次发表时间。
+完整构建在 Zola 输出后运行 `scripts/metadata.py`，从同一份页面元数据生成 JSON-LD 和[文本索引](https://www.mcai-labs.com/llms.txt)。单独执行 `zola serve` 仅供预览模板。教程引用页展示对应仓库快照，提交号来自[同步清单](https://www.mcai-labs.com/revisions.txt)，不代表教程的首次发表时间。
 
-新增教程后，检查正文摘要、作者、常见问题和源码路径。执行 `bash scripts/build.sh` 核对规范网址、[站点地图](https://mcai-labs.github.io/sitemap.xml)、面包屑、分享图、来源版本和文本索引。文本索引是可选阅读入口，不保证搜索收录或 AI 引用。
+新增教程后，检查正文摘要、作者、常见问题和源码路径。执行 `bash scripts/build.sh` 核对规范网址、[站点地图](https://www.mcai-labs.com/sitemap.xml)、面包屑、分享图、来源版本和文本索引。文本索引是可选阅读入口，不保证搜索收录或 AI 引用。
 
 ## 阅读功能与域名配置
 
-- [RSS 订阅](https://mcai-labs.github.io/rss.xml) 提供全部正式课时的标题、摘要和原文链接。按课号从高到低排列，使用稳定的课程编号作为 GUID。仓库没有统一发布日期，订阅源不填推测日期。
+- [RSS 订阅](https://www.mcai-labs.com/rss.xml) 提供全部正式课时的标题、摘要和原文链接。按课号从高到低排列，使用稳定的课程编号作为 GUID。仓库没有统一发布日期，订阅源不填推测日期。
 - 按 `/` 搜索正文、示例代码、FAQ 与专题，多个词用空格分隔，回车打开首项。全文索引首次打开搜索时才下载，查询在浏览器内完成。
 - 教程按首页栏目顺序、栏内编号排列。文末提供相邻课时链接。窄屏可展开本课目录，进度条以正文为准。复制失败时选中代码供手动复制。
 - 网站构建、robots.txt、RSS、定时检查和测试从 `zola.toml` 的 `base_url` 获取 HTTPS 根地址。`bash scripts/preview-domain.sh` 在完整构建后用临时目录测试备用地址，不发布。正式迁移还需单独配置 DNS、GitHub Pages、站长平台和外部 README 链接。

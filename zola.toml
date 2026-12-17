@@ -1,4 +1,4 @@
-base_url = "https://mcai-labs.github.io"
+base_url = "https://www.mcai-labs.com"
 title = "沐宸AI"
 description = "皮哥的开源实验室，用真实项目学习 AI 编程、Rust、嵌入式开发与物联网。"
 default_language = "zh-CN"
