@@ -1,15 +1,15 @@
 # 沐宸AI · MCAI Labs
 
-[技术网站](https://mcai-labs.github.io/) · [学习导航](https://github.com/MCAI-Labs/roadmap) · [部署记录](https://github.com/MCAI-Labs/mcai-labs.github.io/actions/workflows/pages.yml)
+[沐宸AI 技术网站](https://mcai-labs.github.io/) · [GitHub 组织主页](https://github.com/MCAI-Labs) · [学习导航](https://github.com/MCAI-Labs/roadmap) · [部署记录](https://github.com/MCAI-Labs/mcai-labs.github.io/actions/workflows/pages.yml)
 
 教程以四个公开仓库的 `main` 为准。Rust 读取编号课时，转换相对链接并生成 Zola 内容。站点不执行教程代码。页面署名与源码入口保留，发布版本见 [revisions.txt](https://mcai-labs.github.io/revisions.txt)。
 
 | 栏目 | 课时目录示例 | 站内地址 |
 | --- | --- | --- |
-| [AI 编程实战](https://github.com/MCAI-Labs/ai-coding) | ai-001-agents-md | /ai-coding/ai-001/ |
-| [Rust 100 讲](https://github.com/MCAI-Labs/rust-course) | rs-001-hello-display | /rust-course/rs-001/ |
-| [Rust 嵌入式](https://github.com/MCAI-Labs/embedded-rust) | er-001-screen-refresh | /embedded-rust/er-001/ |
-| [开源工坊](https://github.com/MCAI-Labs/open-source-lab) | os-001-topic-name | /open-source-lab/os-001/ |
+| [AI 编程实战](https://github.com/MCAI-Labs/ai-coding) | ai-001-agents-md | [AI-001 在线阅读](https://mcai-labs.github.io/ai-coding/ai-001/) |
+| [Rust 100 讲](https://github.com/MCAI-Labs/rust-course) | rs-001-hello-display | [RS-001 在线阅读](https://mcai-labs.github.io/rust-course/rs-001/) |
+| [Rust 嵌入式](https://github.com/MCAI-Labs/embedded-rust) | er-001-screen-refresh | [ER-001 在线阅读](https://mcai-labs.github.io/embedded-rust/er-001/) |
+| [开源工坊](https://github.com/MCAI-Labs/open-source-lab) | os-001-topic-name | [OS-001 在线阅读](https://mcai-labs.github.io/open-source-lab/os-001/) |
 
 ## 新增一课
 

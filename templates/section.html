@@ -2,6 +2,7 @@
 {% block body %}
 <div class="narrow"><a class="crumb" href="/#courses">← 全部栏目</a>
 <h1>{{ section.title }}</h1><p class="intro">{{ section.description }}</p>
+{% if section.extra.repo %}<a class="crumb" href="https://github.com/MCAI-Labs/{{ section.extra.repo }}">在 GitHub 查看本栏源码与练习 ↗</a>{% endif %}
 {% if section.pages %}{% for lesson in section.pages %}
 <a class="entry" href="{{ lesson.path | safe }}"><b>{{ lesson.extra.code }}</b><h2>{{ lesson.title }} →</h2><p>{{ lesson.description }}</p></a>
 {% endfor %}{% endif %}
