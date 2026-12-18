@@ -56,7 +56,7 @@ def build():
                "isPartOf": {"@id": site["@id"]}}
         graph = [org, site, doc]
         trail = [("首页", base)]
-        if data.snapshot:
+        if meta.get("og:type") == "article":
             course = pages[path.parent.parent / "index.html"].meta
             label = course["og:title"].removesuffix(" | 沐宸AI")
             trail.append((label, course["og:url"]))
@@ -64,14 +64,19 @@ def build():
                        "mainEntityOfPage": {"@id": doc["@id"]}, "articleSection": label,
                        "headline": meta["citation_title"], "description": meta["description"],
                        "inLanguage": "zh-CN", "author": {"@id": author["@id"]},
-                       "publisher": {"@id": org["@id"]}, "image": meta["og:image"],
-                       "license": "https://creativecommons.org/licenses/by/4.0/",
-                       "version": data.rev, "isBasedOn": data.snapshot}
+                       "publisher": {"@id": org["@id"]}, "image": meta["og:image"]}
+            if data.snapshot:
+                article.update(license="https://creativecommons.org/licenses/by/4.0/",
+                               version=data.rev, isBasedOn=data.snapshot)
             if "article:published_time" in meta:
                 article["datePublished"] = meta["article:published_time"]
             doc["mainEntity"] = {"@id": article["@id"]}
             graph.extend([author, article])
-            lessons.append(f"- [{name}]({url}): {meta['description']} [源码快照]({data.snapshot})")
+            entry = f"- [{name}]({url}): {meta['description']}"
+            if data.snapshot:
+                lessons.append(entry + f" [源码快照]({data.snapshot})")
+            else:
+                sections.append(entry)
         elif url != base:
             if kind == "AboutPage":
                 graph.append(author)

@@ -27,7 +27,7 @@ try {
     await page.context().grantPermissions(['clipboard-read','clipboard-write'], {origin: root});
     const fits = async () => {
       await page.waitForLoadState('networkidle');
-      await page.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+      await page.locator('img').evaluateAll(images => Promise.all(images.map(img => { img.loading = 'eager'; return img.decode(); })));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
     };
     await page.goto(root);
@@ -46,9 +46,16 @@ try {
     await page.locator('#hits a[href="/open-source-lab/os-001/"] span').waitFor();
     await field.fill('mcai-no-such-page-987654');
     assert.equal(await page.locator('#hits a').count(),0);
+    await field.fill('OS-000');
+    await page.locator('#hits a[href="/open-source-lab/os-000/"]').waitFor();
     await field.fill('OS-001');
     await page.locator('#hits a:visible').filter({hasText:'OS-001'}).first().click();
     await page.waitForURL(root + 'open-source-lab/os-001/');
+    await page.goto(root + 'open-source-lab/os-000/');
+    await fits();
+    assert.equal(await page.locator('article img[alt]').count(), 4);
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), page.url());
+    assert(await page.locator('article a[href="/ai-coding/ai-001/"]').count());
     for (const link of ['open-source-lab/os-001/', 'ai-coding/ai-001/', 'rust-course/rs-001/', 'embedded-rust/er-001/']) {
       if (page.url() !== root + link) await page.goto(root + link);
       await fits();

@@ -15,11 +15,12 @@
 {% elif loop.index == 2 %}<path d="M12 9L3 18l9 9m12-18l9 9-9 9M21 5l-6 26"/>
 {% elif loop.index == 3 %}<rect x="7" y="7" width="22" height="22" rx="3"/><path d="M13 13h10v10H13zM13 3v4m10-4v4M13 29v4m10-4v4M3 13h4m-4 10h4m22-10h4m-4 10h4"/>
 {% else %}<circle cx="10" cy="7" r="4"/><circle cx="10" cy="29" r="4"/><circle cx="26" cy="8" r="4"/><path d="M10 11v14m16-13q0 8-8 8h-8"/>{% endif %}
-</svg><small>{{ course.extra.code }}　/　{{ course.pages | length }} 课</small></div><h3>{{ course.title }} <span>→</span></h3><p>{{ course.description }}</p></a>
+</svg><small>{{ course.extra.code }}　/　{{ course.pages | length }} 篇</small></div><h3>{{ course.title }} <span>→</span></h3><p>{{ course.description }}</p></a>
 {% endfor %}
 </div>
 <div class="head"><h2>最新教程</h2><a href="/roadmap/">全部教程 →</a></div>
 <!-- latest -->
+<a class="lesson" href="/open-source-lab/os-000/"><b>OS-000</b><strong>创刊篇 · 干了15年研发，我决定重新学写代码</strong><span>皮哥手记</span>→</a>
 <div class="head"><h2>在线实验室</h2><a href="/labs/">进入实验室 →</a></div>
 <!-- experiments -->
 <a class="feature" href="/smart-display/"><small>专题　/　从零做一块智慧屏</small><h2>一帧画面，能用多少内存？ →</h2>先算字节，再模拟分行写入。两课都只需一台电脑。</a>

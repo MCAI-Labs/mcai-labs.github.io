@@ -72,7 +72,8 @@ def build_reading(root, pages):
     ET.register_namespace("atom", "http://www.w3.org/2005/Atom")
     ET.SubElement(channel, "{http://www.w3.org/2005/Atom}link",
                   href=home["og:url"] + "rss.xml", rel="self", type="application/rss+xml")
-    for path in sorted(lessons, key=lambda p: (pages[p].meta.get("article:published_time", ""),lesson_order(p)[1]), reverse=True):
+    articles = [p for p, data in pages.items() if data.meta.get("og:type") == "article"]
+    for path in sorted(articles, key=lambda p: (pages[p].meta.get("article:published_time", ""),lesson_order(p)[1]), reverse=True):
         meta = pages[path].meta
         item = ET.SubElement(channel, "item")
         ET.SubElement(item, "title").text = meta["og:title"].removesuffix(" | 沐宸AI")

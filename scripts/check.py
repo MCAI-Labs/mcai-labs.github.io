@@ -12,6 +12,7 @@ from site_url import site_url
 site = site_url()
 pages = {}
 links = []
+letter = "/open-source-lab/os-000/"
 
 class Page(HTMLParser):
     def __init__(self, url):
@@ -39,7 +40,10 @@ for file in root.rglob("index.html"):
     page.feed(html)
     assert page.canonical == page.url, (page.url, page.canonical)
     pages[path] = page.ids
-    if path.count("/") == 3:
+    if path == letter:
+        assert "English summary" in html and "FAQ" in html and "戒指" not in html
+        assert 'href="/ai-coding/ai-001/"' in html and html.count("<img ") >= 7
+    elif path.count("/") == 3:
         assert "English summary" in html and "<table" in html and "<summary" in html and "FAQ" in html, path
 for url, path, anchor in links:
     assert path in pages or (root / path.lstrip("/")).is_file(), (url, path)
@@ -83,7 +87,13 @@ for path in pages:
     if path != "/":
         crumbs = nodes["BreadcrumbList"]["itemListElement"]
         assert crumbs[-1]["item"] == url and all(c["item"] in urls for c in crumbs), url
-    if path.count("/") == 3:
+    if path == letter:
+        article = nodes["Article"]
+        assert len(crumbs) == 3 and crumbs[1]["item"] == site + "open-source-lab/"
+        assert article["headline"] == m["citation_title"] and article["datePublished"] == "2026-12-18"
+        assert article["author"]["@id"] == nodes["Person"]["@id"] and article["image"] == m["og:image"]
+        assert "cite" in pages[path] and "isBasedOn" not in article
+    elif path.count("/") == 3:
         articles += 1
         article = nodes["Article"]
         repo = path.split("/")[1]
@@ -97,15 +107,16 @@ for path in pages:
 print(f"Verified {len(pages)} JSON-LD graphs, {articles} pinned articles, social previews and llms.txt.")
 
 from reading import lesson_order
-lessons = sorted((p for p in pages if p.count("/") == 3), key=lambda p: lesson_order(Path(p) / "index.html"))
+lessons = sorted((p for p in pages if p.count("/") == 3 and p != letter), key=lambda p: lesson_order(Path(p) / "index.html"))
 docs = json.loads((root / "search.json").read_text())
 assert len(docs) == len(pages) and {d["path"] for d in docs} == set(pages)
 assert all(d["title"] and d["text"] for d in docs)
 assert {d["path"] for d in docs if d["lesson"]} == set(lessons)
 feed = ET.parse(root / "rss.xml").getroot()
 items = feed.findall("channel/item")
-assert feed.findtext("channel/link") == site and len(items) == len(lessons)
-assert {i.findtext("link") for i in items} == {urljoin(site,p) for p in lessons}
+articles = [*lessons, letter]
+assert feed.findtext("channel/link") == site and len(items) == len(articles)
+assert {i.findtext("link") for i in items} == {urljoin(site,p) for p in articles}
 assert len({i.findtext("guid") for i in items}) == len(items)
 for i, path in enumerate(lessons):
     html = (root / path.strip("/") / "index.html").read_text()
