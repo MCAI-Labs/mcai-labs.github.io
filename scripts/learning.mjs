@@ -83,11 +83,14 @@ export async function testLearning(page, root, fits) {
   assert.equal(await el('.project').count(),4);
   assert.match(await text('#motemq-stats'), /Stars.*Forks/);
   await go('');
-  await el('.hero a[href="/about/#story"]').click();
-  await el('#story').waitFor();
+  await el('.hero a[href="/story/"]').click();
+  await el('#story article').waitFor();
   await fits();
-  assert.match(await text('#story'), /沐宸托着腮/);
-  assert.match(await text('.intro'), /沐宸是我儿子的名字/);
+  assert.equal(await text('#story h1'), '一个爸爸，和一个小问号');
+  assert.match(await text('#story article'), /因为爸爸也和你一样，对这个世界充满了好奇。/);
+  assert(await el('.story-head img').evaluate(img => img.naturalWidth > 0));
+  await go('about/#story');
+  assert.equal(await el('article a[href="/story/"]').count(), 1);
   await go('about/#wechat');
   assert.match(await text('#wechat'), /沐宸AI/);
   console.log('Learning map, WASM labs, backup, settings, sharing and projects passed');

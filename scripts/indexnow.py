@@ -46,6 +46,13 @@ def articles(root):
             result[url] = fingerprint(html)
     if not result:
         raise ValueError("Empty article list")
+    story = root / "story/index.html"
+    if story.is_file():
+        url = BASE + "story/"
+        html = story.read_text()
+        if f'<link rel="canonical" href="{url}">' not in html:
+            raise ValueError("Unexpected story canonical")
+        result[url] = fingerprint(html)
     return result
 
 

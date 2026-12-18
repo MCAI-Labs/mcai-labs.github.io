@@ -87,6 +87,12 @@ for path in pages:
     if path != "/":
         crumbs = nodes["BreadcrumbList"]["itemListElement"]
         assert crumbs[-1]["item"] == url and all(c["item"] in urls for c in crumbs), url
+    if path == "/story/":
+        story = nodes["Article"]
+        assert len(crumbs) == 2 and story["headline"] == m["citation_title"]
+        assert story["about"]["@id"] == nodes["Organization"]["@id"]
+        assert story["author"]["@id"] == nodes["Person"]["@id"]
+        assert story["image"] == m["og:image"] and m["description"] == m["og:description"]
     if path == letter:
         article = nodes["Article"]
         assert len(crumbs) == 3 and crumbs[1]["item"] == site + "open-source-lab/"

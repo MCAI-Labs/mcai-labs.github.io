@@ -122,3 +122,14 @@ form input{min-width:0;font-size:16px}
  .paper article summary{padding:7px 0}
 }
 @media(max-width:380px){.bar nav{gap:8px}.actions{flex-wrap:wrap}.cards{grid-template-columns:1fr}}
+
+.story-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0;border-bottom:1px solid var(--line)}
+.story-head h1{margin:0 0 12px;text-wrap:balance}
+.story-head img{border-radius:50%;flex:none}
+.story-head+article{max-width:39em;margin:2em auto 3em}
+.story-head+article p:last-child{text-align:right}
+@media(max-width:720px){
+  .story-head{flex-direction:column-reverse;text-align:center;gap:14px}
+  .story-head img{width:104px;height:104px}
+  .story-head h1{font-size:clamp(23px,7vw,32px)}
+}

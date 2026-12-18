@@ -51,7 +51,7 @@ def inventory(expected):
     nodes = ET.fromstring(xml)
     pattern = re.escape(BASE) + "(" + "|".join(TRACKS) + ")/[a-z]+-[0-9]+/"
     dates = {node.findtext("{*}loc"): node.findtext("{*}lastmod") for node in nodes
-             if re.fullmatch(pattern, node.findtext("{*}loc", ""))}
+             if node.findtext("{*}loc") == BASE + "story/" or re.fullmatch(pattern, node.findtext("{*}loc", ""))}
     manifest = json.loads(read_live(BASE + MANIFEST))
     if not dates or dates != manifest.get("lastmod") or set(dates) != set(manifest["articles"]):
         raise ValueError("文章清单与站点地图不一致")

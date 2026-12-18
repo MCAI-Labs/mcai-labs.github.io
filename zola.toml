@@ -1,6 +1,6 @@
 base_url = "https://www.mcai-labs.com"
 title = "沐宸AI"
-description = "我是皮哥，沐宸是我儿子的名字，也是「沐宸AI」这个名字的由来。从一行提示词，到一块智慧屏，跟着源码和实验步骤，动手学 AI 编程、Rust 和嵌入式开发。"
+description = "沐宸AI 是皮哥的开源实验室，名字来自儿子沐宸，标志里的问号来自一张托腮照。从一行提示词，到一块智慧屏，跟着源码和实验步骤，动手学 AI 编程、Rust 和嵌入式开发。"
 default_language = "zh-CN"
 generate_sitemap = true
 minify_html = false

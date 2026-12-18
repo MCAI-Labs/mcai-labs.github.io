@@ -19,6 +19,13 @@ class Coverage(unittest.TestCase):
         with self.assertRaises(ValueError):
             sc.inventory("stale")
 
+    @patch.object(sc, "read_live")
+    def test_story_in_inventory(self, read):
+        dates = {**self.dates, sc.BASE + "story/": "2026-12-18"}
+        entries = "".join(f"<url><loc>{u}</loc><lastmod>{d}</lastmod></url>" for u, d in dates.items())
+        read.side_effect = [f"<urlset>{entries}</urlset>", json.dumps({"articles": dates, "lastmod": dates})]
+        self.assertEqual(sc.inventory(None), dates)
+
     @patch.object(sc, "api")
     def test_missing_auth(self, api):
         summary, _ = sc.report(self.dates, None, True)

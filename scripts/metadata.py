@@ -57,14 +57,21 @@ def build():
         graph = [org, site, doc]
         trail = [("首页", base)]
         if meta.get("og:type") == "article":
-            course = pages[path.parent.parent / "index.html"].meta
-            label = course["og:title"].removesuffix(" | 沐宸AI")
-            trail.append((label, course["og:url"]))
+            if url == base + "story/":
+                label = "品牌故事"
+                doc["about"] = {"@id": org["@id"]}
+            else:
+                course = pages[path.parent.parent / "index.html"].meta
+                label = course["og:title"].removesuffix(" | 沐宸AI")
+                trail.append((label, course["og:url"]))
             article = {"@type": "Article", "@id": url + "#article", "url": url,
                        "mainEntityOfPage": {"@id": doc["@id"]}, "articleSection": label,
                        "headline": meta["citation_title"], "description": meta["description"],
                        "inLanguage": "zh-CN", "author": {"@id": author["@id"]},
                        "publisher": {"@id": org["@id"]}, "image": meta["og:image"]}
+            if url == base + "story/":
+                article["about"] = {"@id": org["@id"]}
+                article["version"] = "1.1"
             if data.snapshot:
                 article.update(license="https://creativecommons.org/licenses/by/4.0/",
                                version=data.rev, isBasedOn=data.snapshot)

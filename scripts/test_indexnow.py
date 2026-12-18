@@ -46,6 +46,20 @@ class IndexNowTests(unittest.TestCase):
         self.live[self.url] = self.page.read_text()
         return json.loads(self.output.read_text().splitlines()[-1].split("=", 1)[1])
 
+    def test_story_added_once_and_updated(self):
+        self.deploy()
+        url = idx.BASE + "story/"
+        page = self.root / "story/index.html"
+        page.parent.mkdir()
+        page.write_text(self.html.replace(self.url, url))
+        self.assertEqual(set(self.deploy()), {url})
+        self.assertFalse(self.deploy())
+        page.write_text(page.read_text().replace("内容", "问号"))
+        self.assertEqual(set(self.deploy()), {url})
+        page.write_text(self.html)
+        with self.assertRaises(ValueError):
+            self.deploy()
+
     def test_migrate_and_preserve_lastmod(self):
         self.page.write_text(self.html + '<script>{"datePublished":"2026-12-17"}</script>')
         self.deploy()
