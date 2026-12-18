@@ -73,6 +73,8 @@ Pages 部署和线上浏览器检查通过后，`indexnow` 任务回读线上清
 
 在仓库的 Actions Secrets 中配置 `BING_WEBMASTER_API_KEY`。该密钥来自 Bing Webmaster Tools 的 API access，与 IndexNow 公开验证文件用途不同。只在 Bing 查询步骤中注入，调用范围限定在 www 站点。请勿输出请求地址、密钥或原始错误响应。
 
+工作流先用 GetFeeds 核对本站地图的处理状态与网址数量。地图网址数和收录数分开显示。
+
 同一份运行摘要中，[GetCrawlStats](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.getcrawlstats?view=bing-webmaster-dotnet) 提供最近一期全站索引量，范围包含首页和栏目等非文章页面。[GetUrlInfo](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.geturlinfo?view=bing-webmaster-dotnet) 逐篇读取发现时间、最近抓取时间和 HTTP 状态。抓取成功不能证明单页已收录，准确结论以 [Bing URL Inspection](https://www.bing.com/webmasters/urlinspection) 为准。空数据、未配置与查询错误分别标记。两个步骤各自写入摘要，查询失败会使运行失败。监控不会发起索引请求。
 
 ### Google 无私钥授权

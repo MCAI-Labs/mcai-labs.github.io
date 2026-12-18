@@ -26,6 +26,14 @@ class BingTests(unittest.TestCase):
         with self.assertRaises(bing.BingError):
             bing.detail(self.url, {"Invalid": True})
 
+    def test_map_not_index_count(self):
+        feed = {"Url": bing.MAP, "UrlCount": 18, "Status": "Success"}
+        self.assertIn("18 个网址", bing.sitemap_stats([feed]))
+        with self.assertRaises(bing.BingError):
+            bing.sitemap_stats([dict(feed, Url="https://example.org/sitemap.xml")])
+        with self.assertRaises(bing.BingError):
+            bing.sitemap_stats([dict(feed, Status="Error")])
+
     def test_site_latest_zero(self):
         self.assertIn("**0**", bing.site_stats([
             {"InIndex": 0, "Date": "2026-12-18"}, {"InIndex": 10, "Date": "2026-12-10"}]))
@@ -33,7 +41,7 @@ class BingTests(unittest.TestCase):
 
     @patch.object(bing, "query")
     def test_partial_failure(self, query):
-        query.side_effect = [bing.BingError("HTTP 503"), {"LastCrawledDate": None}]
+        query.side_effect = [[], bing.BingError("HTTP 503"), {"LastCrawledDate": None}]
         body, failed = bing.report(self.dates, "test")
         self.assertTrue(failed)
         self.assertIn("HTTP 503", body)

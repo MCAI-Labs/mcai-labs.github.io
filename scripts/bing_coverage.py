@@ -11,7 +11,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 
-from search_console import SITE, NoRedirect, inventory
+from search_console import MAP, SITE, NoRedirect, inventory
 
 HOST = "https://ssl.bing.com/webmaster/api.svc/json/"
 
@@ -20,11 +20,11 @@ class BingError(RuntimeError):
     """Only locally generated, safe-to-display messages."""
 
 
-def query(key, article=None):
+def query(key, article=None, *, feeds=False):
     if SITE != "https://www.mcai-labs.com/" or (article and not article.startswith(SITE)):
         raise BingError("仅允许生产站点")
     params = {"siteUrl": SITE, "apikey": key}
-    method = "GetCrawlStats"
+    method = "GetFeeds" if feeds else "GetCrawlStats"
     if article:
         params["url"] = article
         method = "GetUrlInfo"
@@ -70,6 +70,22 @@ def timestamp(value):
         raise BingError("日期无效") from None
 
 
+def sitemap_stats(rows):
+    if not isinstance(rows, list):
+        raise BingError("地图响应格式异常")
+    for entry in rows:
+        if not isinstance(entry, dict) or entry.get("Url") != MAP:
+            continue
+        count = entry.get("UrlCount")
+        if type(count) is not int or count < 0:
+            raise BingError("地图网址数量无效")
+        status = entry.get("Status")
+        if status != "Success":
+            raise BingError("站点地图未返回成功状态")
+        return f"[Bing 站点地图]({MAP}) · 已读取 {count} 个网址（不等于收录量）"
+    raise BingError("Bing 未返回本站地图")
+
+
 def site_stats(rows):
     if not isinstance(rows, list):
         raise BingError("全站统计格式异常")
@@ -104,10 +120,14 @@ def report(dates, key):
         return "\n".join(lines + ["Bing 未配置，未查询。"]), True
     failures = []
     try:
+        lines.extend([sitemap_stats(query(key, feeds=True)), ""])
+    except BingError as exc:
+        failures.append(f"地图核对失败（{exc}）")
+    try:
         lines.append(site_stats(query(key)))
     except BingError as exc:
         failures.append(f"全站查询失败（{exc}）")
-    lines += ["", "发现与抓取时间使用 UTC。HTTP 200 和 IsPage 均不能证明页面已收录。",
+    lines += ["", "暂无记录表示 API 未提供数据。发现与抓取时间使用 UTC。HTTP 200 和 IsPage 均不能证明页面已收录。",
               "", "|文章|Bing 状态|发现时间|最近抓取|HTTP|", "|---|---|---|---|---|"]
     counts = Counter()
     for url in sorted(dates):
