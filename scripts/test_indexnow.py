@@ -36,12 +36,30 @@ class IndexNowTests(unittest.TestCase):
         return self.live[url]
 
     def deploy(self):
+        entries = "".join(f"<url><loc>{url}</loc></url>" for url in idx.articles(self.root))
+        (self.root / "sitemap.xml").write_text(
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>')
         idx.prepare(self.root)
         for path in self.root.iterdir():
             if path.suffix in (".json", ".txt"):
                 self.live[idx.BASE + path.name] = path.read_text()
         self.live[self.url] = self.page.read_text()
         return json.loads(self.output.read_text().splitlines()[-1].split("=", 1)[1])
+
+    def test_migrate_and_preserve_lastmod(self):
+        self.page.write_text(self.html + '<script>{"datePublished":"2026-12-17"}</script>')
+        self.deploy()
+        address = idx.BASE + idx.MANIFEST
+        previous = json.loads(self.live[address])
+        previous.pop("lastmod")
+        self.live[address] = json.dumps(previous)
+        self.assertFalse(self.deploy())
+        self.assertIn("<lastmod>2026-12-17</lastmod>", (self.root / "sitemap.xml").read_text())
+        self.assertFalse(self.deploy())
+        self.assertIn("submit=false", self.output.read_text().splitlines()[-2])
+        self.page.write_text(self.html.replace("内容", "新内容"))
+        self.deploy()
+        self.assertNotEqual(json.loads(self.live[address])["lastmod"][self.url], "2026-12-17")
 
     @patch.object(idx, "urlopen")
     def test_delta(self, post):

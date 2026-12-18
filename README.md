@@ -62,3 +62,27 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 Pages 部署和线上浏览器检查通过后，`indexnow` 任务回读线上清单、公开验证文件和目标文章，内容一致才向 Bing 批量提交。根目录的 `indexnow.json` 和验证文本均为公开文件，无需 Bing 账号密钥。HTTP 200 表示收到，202 表示等待验证，均不代表已收录。
 
 清单记录部署版本。推送失败时在原 Actions 运行中重跑失败任务，复用原构建的变更列表。重新部署相同内容会跳过推送。本地可运行 `python3 -m unittest discover -s scripts -p 'test_indexnow.py'`，测试使用模拟响应。
+
+## Google Search Console 与文章收录
+
+站点地图按文章内容指纹维护 `lastmod`。迁移时沿用已发布文章的发布日期作基线，之后新增和实质更新记录 UTC 构建时间，普通重建沿用上次时间。线上地图与构建摘要一致时，地图有变化才调用 [Sitemaps API](https://developers.google.com/webmaster-tools/v1/sitemaps/submit)。提交地图不等于请求单个网址编入索引。
+
+[Google Search Console 工作流](https://github.com/MCAI-Labs/mcai-labs.github.io/actions/workflows/search-console.yml) 每天北京时间 09:37 计划运行，也可从 main 手动运行。默认只读，勾选 Resubmit 可补交地图。摘要列出每篇文章的收录判断、覆盖情况、上次抓取时间。未收录会生成警告，接口错误会使任务失败。未配置授权时只校验公开地图，摘要显示未查询。提交失败请重跑原任务或手动补交。
+
+### 无私钥授权
+
+使用独立 Google Cloud 项目，启用 Search Console API、IAM、IAM Credentials 和 Security Token Service。创建专用服务账号，在 Search Console 为 `sc-domain:mcai-labs.com` 添加该账号为完整用户，无需所有者权限。
+
+使用 [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)，单独建立身份池和 GitHub OIDC 提供方，issuer 为 `https://token.actions.githubusercontent.com`。映射 `google.subject=assertion.sub,attribute.repository_id=assertion.repository_id`，提供方限定以下条件。
+
+```text
+assertion.repository_owner_id == '370265926' &&
+assertion.repository_id == '1500655568' &&
+assertion.ref == 'refs/heads/main' &&
+assertion.job_workflow_ref == 'MCAI-Labs/mcai-labs.github.io/.github/workflows/search-console.yml@refs/heads/main' &&
+assertion.event_name in ['push', 'schedule', 'workflow_dispatch']
+```
+
+仅在专用服务账号上向该池的 `attribute.repository_id/1500655568` 主体集授予 `roles/iam.workloadIdentityUser`。将提供方完整资源名和服务账号邮箱分别写入仓库 Actions 变量 `GSC_PROVIDER`、`GSC_ACCOUNT`。首次授权后手动运行并勾选补交，核对地图回读和逐篇结果。停用时先撤销服务账号绑定与站点权限，再移除两个变量。无须保存 JSON 私钥。
+
+本地回归使用 `python3 -m unittest discover -s scripts`，不调用 Google 或 Bing。

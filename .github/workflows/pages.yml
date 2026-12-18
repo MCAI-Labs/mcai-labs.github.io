@@ -17,6 +17,8 @@ jobs:
     outputs:
       changed: ${{ steps.sync.outputs.changed }}
       articles: ${{ steps.indexnow.outputs.changes }}
+      sitemap: ${{ steps.indexnow.outputs.sitemap }}
+      submit: ${{ steps.indexnow.outputs.submit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,7 +51,7 @@ jobs:
         name: Compare articles with the deployed site
         if: steps.sync.outputs.changed == 'true' && github.ref == 'refs/heads/main'
         run: |
-          python3 -m unittest discover -s scripts -p 'test_indexnow.py'
+          python3 -m unittest discover -s scripts
           python3 scripts/indexnow.py prepare
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.sync.outputs.changed == 'true'
@@ -97,6 +99,17 @@ jobs:
         env:
           CHANGES: ${{ needs.build.outputs.articles }}
         run: python3 scripts/indexnow.py submit
+
+  google:
+    needs: [build, verify-live]
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.submit == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/search-console.yml
+    with:
+      submit: true
+      expected: ${{ needs.build.outputs.sitemap }}
 
   quality:
     needs: [build, deploy]

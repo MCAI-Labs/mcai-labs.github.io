@@ -1,4 +1,6 @@
 """Prepare a Pages manifest and notify Bing only after live verification."""
+from datetime import date, datetime, timezone
+import xml.etree.ElementTree as ET
 import hashlib
 import json
 import os
@@ -54,6 +56,36 @@ def read_live(url):
         return response.read().decode()
 
 
+def update_sitemap(root, current, previous, changed):
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    ET.register_namespace("", ns[1:-1])
+    path = root / "sitemap.xml"
+    tree = ET.parse(path)
+    nodes = {node.findtext(ns + "loc"): node for node in tree.getroot()}
+    dates = {}
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    for url in current:
+        stamp = previous.get("lastmod", {}).get(url)
+        if url in changed:
+            stamp = now
+        elif not stamp:
+            # Seed pre-existing articles from published metadata, not rebuild time.
+            html = (root / url.removeprefix(BASE) / "index.html").read_text()
+            match = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})"', html)
+            if not match:
+                raise ValueError(f"Missing publication date for {url}")
+            stamp = date.fromisoformat(match[1]).isoformat()
+        datetime.fromisoformat(stamp)
+        node = nodes[url]
+        mod = node.find(ns + "lastmod")
+        if mod is None:
+            mod = ET.Element(ns + "lastmod")
+            node.insert(1, mod)
+        mod.text = dates[url] = stamp
+    tree.write(path, encoding="utf-8", xml_declaration=True)
+    return dates
+
+
 def prepare(root):
     try:
         previous = json.loads(read_live(BASE + MANIFEST))
@@ -67,9 +99,14 @@ def prepare(root):
     current = articles(root)
     changed = {url: digest for url, digest in current.items()
                if previous["articles"].get(url) != digest}
+    dates = update_sitemap(root, current, previous, changed)
     (root / f"{key}.txt").write_text(key)
-    (root / MANIFEST).write_text(json.dumps({"key": key, "articles": current}))
+    digest = hashlib.sha256((root / "sitemap.xml").read_bytes()).hexdigest()
+    (root / MANIFEST).write_text(json.dumps({"key": key, "articles": current, "lastmod": dates,
+                                             "sitemap": digest}))
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+        print("sitemap=" + digest, file=output)
+        print("submit=" + str(previous.get("sitemap") != digest).lower(), file=output)
         print("changes=" + json.dumps(changed), file=output)
     print(f"IndexNow: {len(changed)} of {len(current)} articles changed")
 
