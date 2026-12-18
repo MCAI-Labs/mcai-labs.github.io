@@ -54,6 +54,10 @@ try {
     for (const link of ['open-source-lab/os-001/', 'ai-coding/ai-001/', 'rust-course/rs-001/', 'embedded-rust/er-001/']) {
       if (page.url() !== root + link) await page.goto(root + link);
       await fits();
+      if (link === 'ai-coding/ai-001/') {
+        assert.equal(await page.locator('article img[alt]').count(), 4);
+        assert(await page.locator('article a[href="/open-source-lab/os-000/"]').count());
+      }
       const progress = page.locator('#reading-progress');
       assert.equal(await progress.evaluate(el => el.value),0);
       if (width <= 960) {
@@ -112,6 +116,8 @@ try {
     await page.goto(root + 'open-source-lab/os-000/');
     await fits();
     assert.equal(await page.locator('article img[alt]').count(), 4);
+    assert(await page.locator('article a[href="/story/"]').count());
+    assert((await page.locator('article').innerText()).includes('WearBase'));
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), page.url());
     assert(await page.locator('article a[href="/ai-coding/ai-001/"]').count());
     await testLearning(page,root,fits);

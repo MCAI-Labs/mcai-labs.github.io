@@ -11,6 +11,12 @@
 | [Rust 嵌入式](https://github.com/MCAI-Labs/embedded-rust) | er-001-screen-refresh | [ER-001 在线阅读](https://www.mcai-labs.com/embedded-rust/er-001/) |
 | [开源工坊](https://github.com/MCAI-Labs/open-source-lab) | os-001-topic-name | [OS-001 在线阅读](https://www.mcai-labs.com/open-source-lab/os-001/) |
 
+## 同步公众号文章
+
+[创刊篇 OS-000](https://github.com/MCAI-Labs/open-source-lab/tree/main/essays/os-000-opening) 的正文在开源工坊维护。网站从该目录的 README 取正文，保留信纸模板、独立网址、FAQ 和英文摘要。[AI-001](https://github.com/MCAI-Labs/ai-coding/tree/main/03-context-engineering/ai-001-agents-md) 在同一份 README 中先放文章，再放配套实验。
+
+配图与正文一起提交，单独一行写 `![图片说明](images/1.jpg)`。编号 0 用于封面，创刊篇由信纸模板显示封面。构建时从同一提交复制图片，生成两种宽度的 WebP。更改公众号原稿后需先更新对应 README，网站构建不会读写微信草稿。
+
 ## 新增一课
 
 在对应仓库的章节下添加小写编号目录，放入按[课程模板](https://github.com/MCAI-Labs/roadmap/blob/main/templates/lesson.md)撰写的 README.md。首行示例为 `# AI-002 · 课名`，接着提供中文摘要、English summary、实验表格、FAQ 与折叠参考解法。正文使用可信的 Markdown 和仓库内相对路径。栏目页自动列出新编号，首页展示最近六篇。可在首个二级标题前单列 `**发布日期** 2026-12-17`，使用真实发布日期。首批四篇采用首次公开提交日期，缺日期的后续课程排在有日期的课程之后。

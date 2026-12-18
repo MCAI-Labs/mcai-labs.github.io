@@ -53,6 +53,9 @@ fn rewrite(
     let (path, frag) = link
         .split_once('#')
         .map_or((link, String::new()), |(p, f)| (p, format!("#{f}")));
+    if let Some(local) = link.strip_prefix("https://www.mcai-labs.com/") {
+        return format!("/{local}");
+    }
     if let Some(url) = urls.get(path.trim_end_matches('/')) {
         return format!("{url}{frag}");
     }
@@ -75,6 +78,7 @@ fn rewrite(
     )
 }
 fn main() {
+    let image = Regex::new(r"^!\[([^\]]+)\]\(images/([0-9]+\.jpg)\)$").unwrap();
     let pattern = Regex::new(r"^([a-z]{2})-([0-9]{3,})(?:-[a-z0-9-]+)?$").unwrap();
     let links = Regex::new(r"\]\(([^)\s]+)\)").unwrap();
     let mut urls = HashMap::new();
@@ -126,6 +130,7 @@ fn main() {
             "missing {prefix}-001"
         );
     }
+    assert!(seen.contains("OS-000"), "missing opening essay");
     for (repo, root, file, sha, source, id, dest) in pages {
         let md = fs::read_to_string(&file).unwrap();
         let (h, b) = md.split_once('\n').unwrap();
@@ -133,19 +138,8 @@ fn main() {
             .strip_prefix(&format!("# {id} · "))
             .expect("check title")
             .trim();
-        let summary = b
-            .lines()
-            .find_map(|l| l.strip_prefix("**摘要**"))
-            .expect("missing summary")
-            .trim()
-            .replace('`', "");
-        let published = b
-            .lines()
-            .take_while(|line| !line.starts_with("## "))
-            .find_map(|line| line.strip_prefix("**发布日期**"))
-            .unwrap_or_default()
-            .trim();
-        let number = id[3..].parse::<usize>().unwrap();
+        let opening = id == "OS-000";
+        let assets = format!("assets/synced/{}", id.to_lowercase());
         let mut code = false;
         let body = b
             .lines()
@@ -155,6 +149,33 @@ fn main() {
                 }
                 if code {
                     return l.to_string();
+                }
+                if let Some(pic) = image.captures(l) {
+                    let name = &pic[2];
+                    let src = file
+                        .parent()
+                        .unwrap()
+                        .join("images")
+                        .join(name)
+                        .canonicalize()
+                        .unwrap();
+                    assert!(src.starts_with(&root));
+                    fs::create_dir_all(&assets).unwrap();
+                    fs::copy(src, format!("{assets}/{name}")).unwrap();
+                    // The opening letter already renders its cover above the article.
+                    if opening && name == "0.jpg" {
+                        return String::new();
+                    }
+                    return include_str!("illustration.html")
+                        .replace("IMAGE_PATH", &format!("{assets}/{name}"))
+                        .replace(
+                            "IMAGE_ALT",
+                            &pic[1]
+                                .replace('&', "&amp;")
+                                .replace('"', "&quot;")
+                                .replace('<', "&lt;")
+                                .replace('>', "&gt;"),
+                        );
                 }
                 links
                     .replace_all(l, |c: &Captures| {
@@ -168,6 +189,34 @@ fn main() {
             .collect::<Vec<_>>()
             .join("\n");
         assert!(!code, "unclosed code block {id}");
+        if opening {
+            let letter = fs::read_to_string("pages/open-source-lab/os-000.md").unwrap();
+            assert!(letter.contains(&format!("title = {title:?}")));
+            assert_eq!(letter.matches("<!-- essay -->").count(), 1);
+            let link = format!(
+                "[GitHub 原稿]({})",
+                source.replace("/tree/main/", &format!("/tree/{sha}/"))
+            );
+            fs::write(
+                dest,
+                letter.replace("<!-- essay -->", &format!("{body}\n\n{link}")),
+            )
+            .unwrap();
+            continue;
+        }
+        let summary = b
+            .lines()
+            .find_map(|l| l.strip_prefix("**摘要**"))
+            .expect("missing summary")
+            .trim()
+            .replace('`', "");
+        let published = b
+            .lines()
+            .take_while(|line| !line.starts_with("## "))
+            .find_map(|line| line.strip_prefix("**发布日期**"))
+            .unwrap_or_default()
+            .trim();
+        let number = id[3..].parse::<usize>().unwrap();
         fs::write(dest,format!("+++\ntitle = {title:?}\ndescription = {summary:?}\nweight = {number}\n[extra]\ncode = {id:?}\npublished = {published:?}\nsource = {source:?}\nrepo = {repo:?}\nrev = {sha:?}\n+++\n{body}\n")).unwrap();
         println!("{id} {title}");
     }
@@ -184,6 +233,7 @@ fn keeps_fragment_and_maps_peer() {
             "https://example.org/test/#part",
             "/rust-course/rs-001/#part",
         ),
+        ("https://www.mcai-labs.com/labs/#ai-001", "/labs/#ai-001"),
         ("#local", "#local"),
         ("https://example.org/x#L7", "https://example.org/x#L7"),
     ] {

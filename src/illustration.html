@@ -1,0 +1,3 @@
+{% set pic = resize_image(path="IMAGE_PATH", width=1280, op="fit_width", format="webp", quality=82) %}
+{% set mini = resize_image(path="IMAGE_PATH", width=640, op="fit_width", format="webp", quality=78) %}
+<img src="{{ pic.url | safe }}" srcset="{{ mini.url | safe }} 640w, {{ pic.url | safe }} 1280w" sizes="(max-width:720px) 90vw, 800px" width="{{ pic.width }}" height="{{ pic.height }}" style="width:100%;height:auto" alt="IMAGE_ALT" loading="lazy" decoding="async">
