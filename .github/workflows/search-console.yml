@@ -13,6 +13,9 @@ on:
         type: boolean
         default: false
   workflow_call:
+    secrets:
+      GSC_PUBLIC_FILE:
+        required: false
     inputs:
       submit:
         type: boolean
@@ -69,6 +72,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Authorize one-time verification of the www URL prefix
+        if: inputs.submit && vars.GSC_SETUP == 'true'
+        id: prefix
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.GSC_PROVIDER }}
+          service_account: ${{ vars.GSC_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/siteverification.verify_only
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Verify the deployed www prefix
+        if: inputs.submit && vars.GSC_SETUP == 'true'
+        env:
+          GSC_PUBLIC_FILE: ${{ secrets.GSC_PUBLIC_FILE }}
+          VERIFY_ACCESS: ${{ steps.prefix.outputs.access_token }}
+        run: python3 scripts/google_prefix.py verify
       - name: Get short-lived Search Console authorization
         id: auth
         if: vars.GSC_PROVIDER != '' && vars.GSC_ACCOUNT != ''
@@ -80,6 +100,11 @@ jobs:
           access_token_scopes: ${{ inputs.submit && 'https://www.googleapis.com/auth/webmasters' || 'https://www.googleapis.com/auth/webmasters.readonly' }}
           create_credentials_file: false
           export_environment_variables: false
+      - name: Register www prefix in Search Console
+        if: inputs.submit && vars.GSC_SETUP == 'true'
+        env:
+          GSC_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 scripts/google_prefix.py register
       - name: Verify live sitemap and report article coverage
         env:
           CONFIGURED: ${{ vars.GSC_PROVIDER != '' || vars.GSC_ACCOUNT != '' }}

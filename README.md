@@ -71,7 +71,7 @@ Pages 部署和线上浏览器检查通过后，`indexnow` 任务回读线上清
 
 ### 无私钥授权
 
-使用独立 Google Cloud 项目，启用 Search Console API、IAM、IAM Credentials 和 Security Token Service。创建专用服务账号，在 Search Console 为 `sc-domain:mcai-labs.com` 添加该账号为完整用户，无需所有者权限。
+使用独立 Google Cloud 项目，启用 Search Console API、Site Verification API、IAM、IAM Credentials 和 Security Token Service。专用服务账号仅验证 `https://www.mcai-labs.com/` 网址前缀的所有权，不验证根域名，不改 DNS。
 
 使用 [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)，单独建立身份池和 GitHub OIDC 提供方，issuer 为 `https://token.actions.githubusercontent.com`。映射 `google.subject=assertion.sub,attribute.repository_id=assertion.repository_id`，提供方限定以下条件。
 
@@ -83,6 +83,10 @@ assertion.job_workflow_ref == 'MCAI-Labs/mcai-labs.github.io/.github/workflows/s
 assertion.event_name in ['push', 'schedule', 'workflow_dispatch']
 ```
 
-仅在专用服务账号上向该池的 `attribute.repository_id/1500655568` 主体集授予 `roles/iam.workloadIdentityUser`。将提供方完整资源名和服务账号邮箱分别写入仓库 Actions 变量 `GSC_PROVIDER`、`GSC_ACCOUNT`。首次授权后手动运行并勾选补交，核对地图回读和逐篇结果。停用时先撤销服务账号绑定与站点权限，再移除两个变量。无须保存 JSON 私钥。
+仅在专用服务账号上向该池的 `attribute.repository_id/1500655568` 主体集授予 `roles/iam.workloadIdentityUser`。将提供方完整资源名和服务账号邮箱分别写入仓库 Actions 变量 `GSC_PROVIDER`、`GSC_ACCOUNT`。不保存 JSON 私钥。
+
+首次接入时，在 main 手动运行收录工作流，仅勾选 prepare_file。将 www-verification 产物中的文件名通过标准输入交给 `gh secret set GSC_PUBLIC_FILE`。每次生产部署都用该配置生成 Google 公开验证文件，需持续保留。只在首次验证或修复时将仓库变量 `GSC_SETUP` 设为 `true`，触发 Pages 部署。工作流回读验证文件、确认网址前缀所有权并注册站点，随后提交地图和检查文章。成功后删除 `GSC_SETUP`，再手动运行默认只读检查。后续仅在地图变化或明确勾选补交时提交。定时任务使用只读范围。
+
+停用时撤销服务账号绑定，移除部署验证文件的步骤并重新部署，在 Search Console 取消该服务账号的验证，最后清除相关仓库配置。
 
 本地回归使用 `python3 -m unittest discover -s scripts`，不调用 Google 或 Bing。

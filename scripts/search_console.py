@@ -15,10 +15,10 @@ import xml.etree.ElementTree as ET
 from indexnow import BASE, MANIFEST, read_live
 from reading import TRACKS
 
-SITE = "sc-domain:mcai-labs.com"
+SITE = BASE
 MAP = BASE + "sitemap.xml"
-SITEMAPS = ("https://www.googleapis.com/webmasters/v3/sites/" + quote(SITE, safe="")
-            + "/sitemaps/" + quote(MAP, safe=""))
+PROPERTY = "https://www.googleapis.com/webmasters/v3/sites/" + quote(SITE, safe="")
+SITEMAPS = PROPERTY + "/sitemaps/" + quote(MAP, safe="")
 INSPECT = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect"
 
 
@@ -83,6 +83,8 @@ def report(dates, token, submit):
     if token:
         try:
             info = api(token, SITEMAPS, "GET")
+            if info.get("path") != MAP:
+                raise RuntimeError("Google 返回的地图地址不匹配")
             lines.append(f"地图待处理 {bool(info.get('isPending'))} · 错误 {int(info.get('errors', 0))}"
                          f" · 警告 {int(info.get('warnings', 0))}")
             if int(info.get("errors", 0)):
@@ -99,6 +101,8 @@ def report(dates, token, submit):
                 data = api(token, INSPECT, "POST",
                            {"inspectionUrl": url, "siteUrl": SITE, "languageCode": "zh-CN"})
                 result = data.get("inspectionResult", {}).get("indexStatusResult", {})
+                if not result:
+                    raise RuntimeError("Google 未返回索引状态")
                 status = classify(result)
             except RuntimeError as exc:
                 errors.append(f"{url} 查询失败，{exc}")
@@ -127,6 +131,7 @@ def main():
             time.sleep(10)
     token = os.environ.get("GSC_TOKEN")
     summary, failed = report(dates, token, os.getenv("SUBMIT") == "true")
+    print(summary)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:
         print(summary, file=output)
     if not token:

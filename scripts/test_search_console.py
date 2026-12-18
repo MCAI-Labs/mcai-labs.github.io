@@ -28,18 +28,19 @@ class Coverage(unittest.TestCase):
 
     @patch.object(sc, "api")
     def test_submit_read_inspect(self, api):
-        api.side_effect = [{}, {"errors": "0"},
+        api.side_effect = [{}, {"path": sc.MAP, "errors": "0"},
                            {"inspectionResult": {"indexStatusResult": {"verdict": "PASS"}}}]
         summary, failed = sc.report(self.dates, "test", True)
         self.assertFalse(failed)
         self.assertEqual([c.args[2] for c in api.call_args_list], ["PUT", "GET", "POST"])
-        self.assertIn("sc-domain%3Amcai-labs.com", api.call_args_list[0].args[1])
+        self.assertIn("https%3A%2F%2Fwww.mcai-labs.com%2F/sitemaps/", api.call_args_list[0].args[1])
         self.assertEqual(api.call_args.args[3]["inspectionUrl"], self.url)
+        self.assertEqual(api.call_args.args[3]["siteUrl"], "https://www.mcai-labs.com/")
         self.assertIn("已收录 1", summary)
 
     @patch.object(sc, "api")
     def test_daily_and_errors(self, api):
-        api.side_effect = [{}, RuntimeError("Google HTTP 403")]
+        api.side_effect = [{"path": sc.MAP}, RuntimeError("Google HTTP 403")]
         summary, failed = sc.report(self.dates, "test", False)
         self.assertTrue(failed)
         self.assertEqual([c.args[2] for c in api.call_args_list], ["GET", "POST"])
