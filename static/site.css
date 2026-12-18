@@ -12,23 +12,23 @@ header{background:white;border-bottom:1px solid var(--line)}
 .bar,.brand,nav,#find,.actions,.head,.cardtop,footer .wrap,form{display:flex;align-items:center}
 .bar{height:74px;gap:30px}
 .brand{font-size:22px;font-weight:850;gap:10px;letter-spacing:-.6px}
-.brand img{border-radius:10px}
+.brand-ai{color:#f36b19}.brand img{border-radius:10px}
 nav{gap:32px;margin:0 auto 0 22px;font-size:15px;font-weight:600}
 button,input{font:inherit;color:inherit;border:none;background:none}
 button{cursor:pointer}
 #find{gap:12px;background:#f4f6f9;border:1px solid #e7ebf1;border-radius:10px;padding:6px 10px;color:var(--gray);font-size:14px}
 kbd{background:white;border:1px solid var(--line);border-radius:4px;padding:0 6px}
 .git{font-size:15px;font-weight:700}
-.hero{color:white;position:relative;background:#041225;isolation:isolate;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:0 0 0 36%;background:linear-gradient(90deg,#041225 0%,transparent 44%),var(--art) center 48%/cover no-repeat;z-index:-1}
-.hero-text{padding:clamp(48px,5vw,76px) 0 64px}
+.hero{display:flex;min-height:min(33.333vw,560px);color:white;position:relative;background:#041225;isolation:isolate;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;max-width:1680px;margin:auto;background:var(--art) center/contain no-repeat;z-index:-1}
+.hero-text{padding:clamp(16px,2vw,36px) 0}
 .mono,small,.lesson b,.entry b,.paper>b{font:600 14px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--rust)}
 .mono{color:#ffab6d;letter-spacing:.09em}
 i{display:inline-block;background:var(--orange);width:20px;height:3px;margin:0 7px 4px 0}
-.hero h1{font-size:clamp(42px,4.5vw,72px);line-height:1.19;letter-spacing:-.035em;margin:22px 0;font-weight:850}
+.hero h1{font-size:clamp(35px,4.35vw,72px);line-height:1.19;letter-spacing:-.035em;margin:min(1.2vw,22px) 0;font-weight:850}
 .hero h1 span{color:var(--orange)}
-.hero p{font-size:18px;line-height:1.8;color:#d6e1f0;margin:0}
-.actions{gap:14px;margin-top:30px}
+.hero p{font-size:clamp(15px,1.35vw,18px);line-height:1.8;color:#d6e1f0;margin:0}
+.actions{gap:14px;margin-top:min(1.6vw,30px)}
 .cta,.ghost,.source{display:inline-block;padding:12px 21px;border-radius:8px;font-weight:700}
 .cta{background:var(--orange);color:#101b2a}.cta b{margin-left:12px}
 .ghost{border:1px solid #8392a9;background:#06162999}
@@ -83,8 +83,8 @@ dialog::backdrop{background:#031328ab}
 form{padding:15px;border-bottom:1px solid var(--line)}form input{width:100%;padding:6px}
 form button{font-size:24px}
 #hits{padding:10px}#hits a,#hits p{display:block;padding:12px}#hits a:hover{background:#f1f6fd}#hits b{color:var(--rust);margin-right:12px}
-@media(max-width:960px){.cards{grid-template-columns:repeat(2,1fr)}.bar,nav{gap:18px}nav{margin-left:0}#find span,kbd{display:none}.hero:before{left:32%;opacity:.8}.reading{display:block;max-width:780px}aside{display:none}}
-@media(max-width:720px){.bar{height:auto;padding:12px 0;gap:10px 16px;flex-wrap:wrap}.brand{margin-right:auto;font-size:20px}nav{order:4;width:100%;justify-content:space-between;font-size:14px}.hero:before{inset:auto 0 0;height:54vw;background:linear-gradient(#041225,transparent 35%),var(--art) center/cover;opacity:1}.hero-text{padding:36px 0 54vw}.hero h1{font-size:clamp(35px,9.5vw,51px);margin:16px 0}.hero p{font-size:15px}.mono{font-size:12px}.actions{margin-top:20px;gap:10px}.actions a{padding:11px 14px;font-size:14px}.head{margin:30px 0 14px}.head h2{font-size:23px}.head a{font-size:13px}.cards{gap:10px}.card{padding:14px}.card h3{font-size:16px;margin-top:10px}.card h3 span{display:none}.card svg{width:24px}small{font-size:10px}.card p{font-size:13px}.lesson{grid-template-columns:62px 1fr 16px;font-size:15px}.lesson span{display:none}.lesson b{font-size:13px}.reading,.narrow{padding-top:28px;margin-top:0}article{font-size:16px}article h2{font-size:22px}footer strong{width:100%}footer .wrap{gap:12px 18px}}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,1fr)}.bar,nav{gap:18px}nav{margin-left:0}#find span,kbd{display:none}.hero .actions a{padding:10px 15px;font-size:14px}.reading{display:block;max-width:780px}aside{display:none}}
+@media(max-width:720px){.bar{height:auto;padding:12px 0;gap:10px 16px;flex-wrap:wrap}.brand{margin-right:auto;font-size:20px}nav{order:4;width:100%;justify-content:space-between;font-size:14px}.hero:before{inset:auto 0 0;height:65vw;background:linear-gradient(#041225,transparent 18%),var(--art) right center/cover no-repeat}.hero-text{padding:36px 0 calc(65vw + 18px)}.hero h1{font-size:clamp(35px,9.5vw,51px);margin:16px 0}.hero p{font-size:15px}.mono{font-size:12px}.actions{margin-top:20px;gap:10px}.actions a{padding:11px 14px;font-size:14px}.head{margin:30px 0 14px}.head h2{font-size:23px}.head a{font-size:13px}.cards{gap:10px}.card{padding:14px}.card h3{font-size:16px;margin-top:10px}.card h3 span{display:none}.card svg{width:24px}small{font-size:10px}.card p{font-size:13px}.lesson{grid-template-columns:62px 1fr 16px;font-size:15px}.lesson span{display:none}.lesson b{font-size:13px}.reading,.narrow{padding-top:28px;margin-top:0}article{font-size:16px}article h2{font-size:22px}footer strong{width:100%}footer .wrap{gap:12px 18px}}
 
 /* Reading and discovery */
 .rss{color:#ffba86;font-weight:700}
