@@ -51,11 +51,6 @@ try {
     await field.fill('OS-001');
     await page.locator('#hits a:visible').filter({hasText:'OS-001'}).first().click();
     await page.waitForURL(root + 'open-source-lab/os-001/');
-    await page.goto(root + 'open-source-lab/os-000/');
-    await fits();
-    assert.equal(await page.locator('article img[alt]').count(), 4);
-    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), page.url());
-    assert(await page.locator('article a[href="/ai-coding/ai-001/"]').count());
     for (const link of ['open-source-lab/os-001/', 'ai-coding/ai-001/', 'rust-course/rs-001/', 'embedded-rust/er-001/']) {
       if (page.url() !== root + link) await page.goto(root + link);
       await fits();
@@ -114,6 +109,11 @@ try {
       assert(JSON.parse(graph)['@graph'].some(node => node.url === url));
       await fits();
     }
+    await page.goto(root + 'open-source-lab/os-000/');
+    await fits();
+    assert.equal(await page.locator('article img[alt]').count(), 4);
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), page.url());
+    assert(await page.locator('article a[href="/ai-coding/ai-001/"]').count());
     await testLearning(page,root,fits);
     assert.deepEqual(errors, []);
     console.log(width, 'px passed: layout, full-text search, pager, contents, clipboard, progress and lessons');
