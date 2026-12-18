@@ -54,3 +54,11 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 - [在线实验](https://www.mcai-labs.com/labs/) 使用独立 Rust 模块 `labs/lib.rs`。先运行 `rustup target add wasm32-unknown-unknown`，再运行完整构建。AGENTS.md 仅做本地启发式检查，输入不保存。刷屏为按行模拟，不包含硬件时序。MQTT 采用 OS-001 版本的具体主题名规则。
 - [我的学习](https://www.mcai-labs.com/me/) 支持标记完成、收藏、继续阅读、导入和导出。课程与实验记录保存在当前站点的 localStorage，退出或隐藏页面时记录滚动位置。阅读设置单独保存，不包含在备份中。公众号入口提供搜索指引，未嵌入第三方统计。
 - 部署后 Chrome 验证三个宽度下的搜索、阅读、实验与本地数据恢复。质量检查使用 `python3 scripts/monitor.py` 检查 HTTPS、路径与 301，额外跳转发出警告，终点或状态异常会失败。发布后用 Lighthouse 12.8.2 检查首页和实验室，分数写入 Actions 摘要。没有内容变化的定时检查只执行跳转监测。
+
+## IndexNow 文章推送
+
+主分支部署前，工作流比较四个栏目中编号文章的标题、摘要、分享图和正文，包含创刊篇。首次建立清单时推送全部文章。后续仅推送新增或变化的文章，导航、源码版本号和项目统计单独变化时跳过。删除文章不在本次推送范围内。
+
+Pages 部署和线上浏览器检查通过后，`indexnow` 任务回读线上清单、公开验证文件和目标文章，内容一致才向 Bing 批量提交。根目录的 `indexnow.json` 和验证文本均为公开文件，无需 Bing 账号密钥。HTTP 200 表示收到，202 表示等待验证，均不代表已收录。
+
+清单记录部署版本。推送失败时在原 Actions 运行中重跑失败任务，复用原构建的变更列表。重新部署相同内容会跳过推送。本地可运行 `python3 -m unittest discover -s scripts -p 'test_indexnow.py'`，测试使用模拟响应。

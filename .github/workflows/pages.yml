@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 12
     outputs:
       changed: ${{ steps.sync.outputs.changed }}
+      articles: ${{ steps.indexnow.outputs.changes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +45,12 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-fund --no-audit
           npm test
+      - id: indexnow
+        name: Compare articles with the deployed site
+        if: steps.sync.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_indexnow.py'
+          python3 scripts/indexnow.py prepare
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.sync.outputs.changed == 'true'
         with:
@@ -76,6 +83,20 @@ jobs:
           npm ci --ignore-scripts --no-fund --no-audit
           curl -fsSL --retry 5 --retry-all-errors --max-time 15 "$(python3 scripts/site_url.py)rss.xml" -o "$RUNNER_TEMP/rss.xml"
           npm test -- --live
+
+  indexnow:
+    needs: [build, verify-live]
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.articles != '{}'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Notify Bing of verified article changes
+        env:
+          CHANGES: ${{ needs.build.outputs.articles }}
+        run: python3 scripts/indexnow.py submit
 
   quality:
     needs: [build, deploy]
