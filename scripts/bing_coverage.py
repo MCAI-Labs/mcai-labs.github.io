@@ -1,0 +1,137 @@
+"""Read only Bing Webmaster statistics for the public article inventory."""
+from collections import Counter
+from datetime import datetime, timezone
+from http.client import HTTPException
+import json
+import os
+import re
+import sys
+import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, build_opener
+
+from search_console import SITE, NoRedirect, inventory
+
+HOST = "https://ssl.bing.com/webmaster/api.svc/json/"
+
+
+class BingError(RuntimeError):
+    """Only locally generated, safe-to-display messages."""
+
+
+def query(key, article=None):
+    if SITE != "https://www.mcai-labs.com/" or (article and not article.startswith(SITE)):
+        raise BingError("仅允许生产站点")
+    params = {"siteUrl": SITE, "apikey": key}
+    method = "GetCrawlStats"
+    if article:
+        params["url"] = article
+        method = "GetUrlInfo"
+    # Bing requires the key in the query. Never log the request or raw errors.
+    request = Request(HOST + method + "?" + urlencode(params),
+                      headers={"Accept": "application/json"})
+    for attempt in range(3):
+        try:
+            with build_opener(NoRedirect).open(request, timeout=15) as response:
+                payload = json.load(response)
+            if not isinstance(payload, dict) or "d" not in payload:
+                raise BingError("响应格式异常")
+            return payload["d"]
+        except HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise BingError(f"HTTP {exc.code}") from None
+        except (URLError, HTTPException, OSError):
+            if attempt == 2:
+                raise BingError("连接失败") from None
+        except ValueError:
+            raise BingError("无效响应") from None
+        time.sleep(2 ** attempt)
+
+
+def timestamp(value):
+    if not value:
+        return ""
+    match = re.fullmatch(r"/Date\((-?\d+)(?:[+-]\d{4})?\)/", str(value))
+    try:
+        if match:
+            ms = int(match[1])
+            if ms <= 0:
+                return ""
+            dt = datetime.fromtimestamp(ms / 1000, timezone.utc)
+        else:
+            dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if dt.year <= 1970:
+                return ""
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    except (ValueError, OverflowError, OSError):
+        raise BingError("日期无效") from None
+
+
+def site_stats(rows):
+    if not isinstance(rows, list):
+        raise BingError("全站统计格式异常")
+    if not rows:
+        return "全站统计暂无数据"
+    history = [(timestamp(r.get("Date")), r["InIndex"]) for r in rows
+               if isinstance(r, dict) and type(r.get("InIndex")) is int and r["InIndex"] >= 0]
+    if not history or not max(history)[0]:
+        raise BingError("缺少全站索引统计")
+    day, count = max(history)
+    return f"Bing 全站已收录 **{count}** 个网址（{day[:10]} UTC，含非文章页面）"
+
+
+def detail(url, data):
+    if data is None:
+        return "暂无记录", "—", "—", "—"
+    if not isinstance(data, dict) or not {"DiscoveryDate", "LastCrawledDate", "HttpStatus"}.intersection(data):
+        raise BingError("缺少网址详情")
+    if data.get("Url") and data["Url"] != url:
+        raise BingError("返回网址不匹配")
+    found = timestamp(data.get("DiscoveryDate"))
+    crawled = timestamp(data.get("LastCrawledDate"))
+    http = data.get("HttpStatus")
+    http = str(http) if type(http) is int and 100 <= http <= 599 else "—"
+    status = "已抓取，收录待确认" if crawled else ("已发现，暂无抓取记录" if found else "暂无记录")
+    return status, found or "—", crawled or "—", http
+
+
+def report(dates, key):
+    lines = ["## Bing · 全站收录与文章抓取", ""]
+    if not key:
+        return "\n".join(lines + ["Bing 未配置，未查询。"]), True
+    failures = []
+    try:
+        lines.append(site_stats(query(key)))
+    except BingError as exc:
+        failures.append(f"全站查询失败（{exc}）")
+    lines += ["", "发现与抓取时间使用 UTC。HTTP 200 和 IsPage 均不能证明页面已收录。",
+              "", "|文章|Bing 状态|发现时间|最近抓取|HTTP|", "|---|---|---|---|---|"]
+    counts = Counter()
+    for url in sorted(dates):
+        code = url.split("/")[-2].upper()
+        try:
+            status, found, crawled, http = detail(url, query(key, url))
+        except BingError as exc:
+            failures.append(f"{code} 查询失败（{exc}）")
+            status, found, crawled, http = "查询失败", "—", "—", "—"
+        counts[status] += 1
+        lines.append(f"|[{code}]({url})|{status}|{found}|{crawled}|{http}|")
+    lines += ["", " · ".join(f"{label} {n}" for label, n in counts.items()), "",
+              "[在 Bing 网址检查中核实单页收录](https://www.bing.com/webmasters/urlinspection)",
+              *failures]
+    return "\n".join(lines), bool(failures)
+
+
+if __name__ == "__main__":
+    if SITE != "https://www.mcai-labs.com/" or os.getenv("GITHUB_REF") != "refs/heads/main":
+        sys.exit("Production main only")
+    dates = inventory(os.getenv("EXPECTED_MAP"))
+    summary, failed = report(dates, os.getenv("BING_WEBMASTER_API_KEY"))
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:
+        print(summary, file=output)
+    print(summary)
+    if failed:
+        sys.exit("Bing coverage incomplete")

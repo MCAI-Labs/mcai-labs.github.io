@@ -105,7 +105,7 @@ jobs:
           CHANGES: ${{ needs.build.outputs.articles }}
         run: python3 scripts/indexnow.py submit
 
-  google:
+  seo:
     needs: [build, verify-live]
     if: github.ref == 'refs/heads/main' && (needs.build.outputs.submit == 'true' || vars.GSC_SETUP == 'true')
     permissions:
@@ -113,6 +113,7 @@ jobs:
       id-token: write
     uses: ./.github/workflows/search-console.yml
     secrets:
+      BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
       GSC_PUBLIC_FILE: ${{ secrets.GSC_PUBLIC_FILE }}
     with:
       submit: true

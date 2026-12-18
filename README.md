@@ -63,13 +63,19 @@ Pages 部署和线上浏览器检查通过后，`indexnow` 任务回读线上清
 
 清单记录部署版本。推送失败时在原 Actions 运行中重跑失败任务，复用原构建的变更列表。重新部署相同内容会跳过推送。本地可运行 `python3 -m unittest discover -s scripts -p 'test_indexnow.py'`，测试使用模拟响应。
 
-## Google Search Console 与文章收录
+## Google 与 Bing 每日 SEO 报告
 
 站点地图按文章内容指纹维护 `lastmod`。迁移时沿用已发布文章的发布日期作基线，之后新增和实质更新记录 UTC 构建时间，普通重建沿用上次时间。线上地图与构建摘要一致时，地图有变化才调用 [Sitemaps API](https://developers.google.com/webmaster-tools/v1/sitemaps/submit)。提交地图不等于请求单个网址编入索引。
 
-[Google Search Console 工作流](https://github.com/MCAI-Labs/mcai-labs.github.io/actions/workflows/search-console.yml) 每天北京时间 09:37 计划运行，也可从 main 手动运行。默认只读，勾选 Resubmit 可补交地图。摘要列出每篇文章的收录判断、覆盖情况、上次抓取时间。未收录会生成警告，接口错误会使任务失败。未配置授权时只校验公开地图，摘要显示未查询。提交失败请重跑原任务或手动补交。
+[双平台 SEO 工作流](https://github.com/MCAI-Labs/mcai-labs.github.io/actions/workflows/search-console.yml) 每天北京时间 09:37 计划运行，也可从 main 手动运行。默认只读，勾选 Resubmit 可补交地图。Google 摘要列出每篇文章的收录判断、覆盖情况、上次抓取时间。未收录会生成警告，接口错误会使任务失败。未配置授权时只校验公开地图，摘要显示未查询。提交失败请重跑原任务或手动补交。
 
-### 无私钥授权
+### Bing 监控
+
+在仓库的 Actions Secrets 中配置 `BING_WEBMASTER_API_KEY`。该密钥来自 Bing Webmaster Tools 的 API access，与 IndexNow 公开验证文件用途不同。只在 Bing 查询步骤中注入，调用范围限定在 www 站点。请勿输出请求地址、密钥或原始错误响应。
+
+同一份运行摘要中，[GetCrawlStats](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.getcrawlstats?view=bing-webmaster-dotnet) 提供最近一期全站索引量，范围包含首页和栏目等非文章页面。[GetUrlInfo](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.geturlinfo?view=bing-webmaster-dotnet) 逐篇读取发现时间、最近抓取时间和 HTTP 状态。抓取成功不能证明单页已收录，准确结论以 [Bing URL Inspection](https://www.bing.com/webmasters/urlinspection) 为准。空数据、未配置与查询错误分别标记。两个步骤各自写入摘要，查询失败会使运行失败。监控不会发起索引请求。
+
+### Google 无私钥授权
 
 使用独立 Google Cloud 项目，启用 Search Console API、Site Verification API、IAM、IAM Credentials 和 Security Token Service。专用服务账号仅验证 `https://www.mcai-labs.com/` 网址前缀的所有权，不验证根域名，不改 DNS。
 

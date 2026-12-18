@@ -1,4 +1,4 @@
-name: Google Search Console
+name: SEO · Google & Bing
 on:
   schedule:
     - cron: '37 1 * * *'
@@ -14,6 +14,8 @@ on:
         default: false
   workflow_call:
     secrets:
+      BING_WEBMASTER_API_KEY:
+        required: false
       GSC_PUBLIC_FILE:
         required: false
     inputs:
@@ -112,3 +114,10 @@ jobs:
           SUBMIT: ${{ inputs.submit || false }}
           EXPECTED_MAP: ${{ inputs.expected }}
         run: python3 scripts/search_console.py
+      - name: Read Bing index and URL statistics
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        env:
+          EXPECTED_MAP: ${{ inputs.expected }}
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+        run: python3 scripts/bing_coverage.py
