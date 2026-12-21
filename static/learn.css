@@ -28,6 +28,8 @@ textarea{resize:vertical}
 .bench h2{margin:6px 0 16px;font-size:22px;line-height:1.4}
 .bench p,.project p{font-size:15px;color:var(--gray)}
 .bench .tools,.project .tools{margin-bottom:0}
+.hero .actions{flex-wrap:wrap}
+.whatsapp-qr{display:block;max-width:100%;height:auto;padding:10px;background:#fff;border-radius:8px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
 .fields label{min-width:0}
 output,.flow{display:block;white-space:pre-wrap;padding:18px;border-radius:12px;background:#0a213f;color:#ffb073;font:600 16px/1.8 ui-monospace,monospace}

@@ -4,3 +4,6 @@ description = "沐宸AI 是皮哥的开源实验室，名字来自儿子沐宸�
 default_language = "zh-CN"
 generate_sitemap = true
 minify_html = false
+
+[extra]
+whatsapp_community_url = "https://chat.whatsapp.com/KNo0UgFOc2E3FsN9DcuwkG"
