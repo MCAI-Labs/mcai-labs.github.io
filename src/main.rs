@@ -42,6 +42,32 @@ fn discover(dir: &Path, list: &mut Vec<PathBuf>) {
         }
     }
 }
+
+fn copy_downloads(source: &Path, bundle: &Path) -> HashSet<String> {
+    let mut names = HashSet::new();
+    match fs::symlink_metadata(source) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return names,
+        entry => assert!(entry.unwrap().is_dir()),
+    }
+    fs::create_dir_all(bundle).unwrap();
+    for entry in fs::read_dir(source).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name().into_string().unwrap();
+        let plain_name = name
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_' | b'-'));
+        assert!(
+            entry.file_type().unwrap().is_file()
+                && plain_name
+                && (name.ends_with(".rs") || name.ends_with(".csv")),
+            "Unsupported lesson attachment: {}",
+            entry.path().display()
+        );
+        fs::copy(entry.path(), bundle.join(&name)).unwrap();
+        names.insert(name);
+    }
+    names
+}
 fn rewrite(
     link: &str,
     base: &Path,
@@ -140,7 +166,16 @@ fn main() {
             .trim();
         let opening = id == "OS-000";
         let assets = format!("assets/synced/{}", id.to_lowercase());
+        let lesson = file.parent().unwrap();
+        let bundle = dest.with_extension("");
+        let downloads = copy_downloads(&lesson.join("downloads"), &bundle);
+        let dest = if downloads.is_empty() {
+            dest
+        } else {
+            bundle.join("index.md")
+        };
         let mut code = false;
+        let mut cover = None;
         let body = b
             .lines()
             .map(|l| {
@@ -166,6 +201,9 @@ fn main() {
                     if opening && name == "0.jpg" {
                         return String::new();
                     }
+                    if name == "0.jpg" {
+                        cover = Some((format!("{assets}/0.jpg"), pic[1].to_owned()));
+                    }
                     return include_str!("illustration.html")
                         .replace("IMAGE_PATH", &format!("{assets}/{name}"))
                         .replace(
@@ -179,10 +217,12 @@ fn main() {
                 }
                 links
                     .replace_all(l, |c: &Captures| {
-                        format!(
-                            "]({})",
-                            rewrite(&c[1], file.parent().unwrap(), &root, repo, &sha, &urls)
-                        )
+                        if let Some(name) = c[1].strip_prefix("downloads/")
+                            && downloads.contains(name)
+                        {
+                            return format!("]({name})");
+                        }
+                        format!("]({})", rewrite(&c[1], lesson, &root, repo, &sha, &urls))
                     })
                     .to_string()
             })
@@ -217,7 +257,10 @@ fn main() {
             .unwrap_or_default()
             .trim();
         let number = id[3..].parse::<usize>().unwrap();
-        fs::write(dest,format!("+++\ntitle = {title:?}\ndescription = {summary:?}\nweight = {number}\n[extra]\ncode = {id:?}\npublished = {published:?}\nsource = {source:?}\nrepo = {repo:?}\nrev = {sha:?}\n+++\n{body}\n")).unwrap();
+        let cover = cover.map_or_else(String::new, |(path, alt)| {
+            format!("cover = {path:?}\ncover_alt = {alt:?}\n")
+        });
+        fs::write(dest,format!("+++\ntitle = {title:?}\ndescription = {summary:?}\nweight = {number}\n[extra]\ncode = {id:?}\npublished = {published:?}\nsource = {source:?}\nrepo = {repo:?}\nrev = {sha:?}\n{cover}+++\n{body}\n")).unwrap();
         println!("{id} {title}");
     }
 }

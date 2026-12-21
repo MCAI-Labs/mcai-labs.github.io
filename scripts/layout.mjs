@@ -126,11 +126,33 @@ try {
     }
     const sitemap = live ? await (await page.request.get(root+'sitemap.xml')).text() : readFileSync('public/sitemap.xml','utf8');
     assert(sitemap.includes('<loc>'+root+'</loc>'));
+    const displayLesson = root + 'embedded-rust/er-002/';
+    assert(sitemap.includes('<loc>' + displayLesson + '</loc>'));
     for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
       await page.goto(url);
       const graph = await page.locator('script[type="application/ld+json"]').textContent();
       assert(JSON.parse(graph)['@graph'].some(node => node.url === url));
       await fits();
+      if (url === displayLesson) {
+        assert.equal(await page.locator('article img[alt]').count(), 3);
+        for (const [name, expected] of [
+          ['experiment.rs', 'use moteframe_display'],
+          ['bus-trace.csv', 'cached_window,8,4,24,12'],
+        ]) {
+          const href = await page.locator(`article a[href$="/${name}"]`).getAttribute('href');
+          const target = new URL(href, displayLesson);
+          assert.equal(target.href, displayLesson + name);
+          let contents;
+          if (live) {
+            const response = await page.request.get(target.href);
+            assert(response.ok(), target.href);
+            contents = await response.text();
+          } else {
+            contents = readFileSync(resolve(dir, '.' + target.pathname), 'utf8');
+          }
+          assert(contents.includes(expected), target.href);
+        }
+      }
     }
     await page.goto(root + 'story/');
     await fits();
