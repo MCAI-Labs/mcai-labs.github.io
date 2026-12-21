@@ -30,6 +30,13 @@ textarea{resize:vertical}
 .bench .tools,.project .tools{margin-bottom:0}
 .hero .actions{flex-wrap:wrap}
 .whatsapp-qr{display:block;max-width:100%;height:auto;padding:10px;background:#fff;border-radius:8px}
+.whatsapp-invite{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px}
+.whatsapp-invite h2{margin:0 0 8px}
+.whatsapp-invite p{margin:0 0 14px}
+.whatsapp-invite-link{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--wash);color:var(--accent);font-weight:700}
+.whatsapp-invite-link:hover{border-color:var(--rust);color:var(--rust)}
+.whatsapp-invite img{justify-self:center}
+@media(max-width:520px){.whatsapp-invite{grid-template-columns:minmax(0,1fr);gap:14px}}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
 .fields label{min-width:0}
 output,.flow{display:block;white-space:pre-wrap;padding:18px;border-radius:12px;background:#0a213f;color:#ffb073;font:600 16px/1.8 ui-monospace,monospace}

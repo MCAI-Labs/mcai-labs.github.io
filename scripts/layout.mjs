@@ -46,7 +46,17 @@ try {
     await fits();
     const invite = await page.locator('#whatsapp a').getAttribute('href');
     assert.match(invite, /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/);
-    assert(await page.locator('#whatsapp img').evaluate(img => img.naturalWidth > 0));
+    const aboutQr = page.locator('#whatsapp img');
+    assert(await aboutQr.evaluate(img => img.naturalWidth > 0));
+    const qrSource = await aboutQr.getAttribute('src');
+    const checkArticleInvite = async () => {
+      const card = page.locator('main .whatsapp-invite');
+      assert.equal(await card.count(), 1);
+      assert.equal(await card.locator('a').getAttribute('href'), invite);
+      const qr = card.locator('img');
+      assert.equal(await qr.getAttribute('src'), qrSource);
+      assert(await qr.evaluate(img => img.naturalWidth > 0 && img.getBoundingClientRect().width >= 144));
+    };
     await page.goto(root);
     await page.getByRole('button', {name:'搜索教程'}).click();
     const field = page.getByRole('searchbox');
@@ -62,7 +72,7 @@ try {
     for (const link of ['open-source-lab/os-001/', 'ai-coding/ai-001/', 'rust-course/rs-001/', 'embedded-rust/er-001/']) {
       if (page.url() !== root + link) await page.goto(root + link);
       await fits();
-      assert.equal(await page.locator('main a[href="' + community + '"]').count(), 1);
+      await checkArticleInvite();
       if (link === 'ai-coding/ai-001/') {
         assert.equal(await page.locator('article img[alt]').count(), 4);
         assert(await page.locator('article a[href="/open-source-lab/os-000/"]').count());
@@ -124,10 +134,10 @@ try {
     }
     await page.goto(root + 'story/');
     await fits();
-    assert.equal(await page.locator('main a[href="' + community + '"]').count(), 1);
+    await checkArticleInvite();
     await page.goto(root + 'open-source-lab/os-000/');
     await fits();
-    assert.equal(await page.locator('main a[href="' + community + '"]').count(), 1);
+    await checkArticleInvite();
     assert.equal(await page.locator('article img[alt]').count(), 4);
     assert(await page.locator('article a[href="/story/"]').count());
     assert((await page.locator('article').innerText()).includes('WearBase'));

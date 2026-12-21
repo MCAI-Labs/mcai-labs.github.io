@@ -15,7 +15,7 @@
 <details class="toc"><summary>文章目录</summary>{% for h in page.toc %}<a href="#{{ h.id | safe }}">{{ h.title }}</a>{% endfor %}</details>
 <article>{{ page.content | safe }}</article>
 <section id="cite"><h2>引用本文</h2><p>皮哥，《{{ page.title }}》，沐宸AI 创刊篇（{{ page.extra.code }}），{{ page.extra.published }}。<a href="{{ page.permalink | safe }}">原文链接</a></p></section>
-<div class="tools"><a href="/about/#whatsapp">加入 WhatsApp 社群 →</a></div>
+{% include "whatsapp-invite.html" %}
 <div class="pager"><a href="/ai-coding/ai-001/"><span>接着读 · AI-001 →</span><strong>我的 AGENTS.md 里，哪些话值得留下？</strong></a></div>
 </div><aside><strong>文章目录</strong>{% for h in page.toc %}<a href="#{{ h.id | safe }}">{{ h.title }}</a>{% endfor %}<a href="#cite">引用本文</a></aside></div>
 {% endblock body %}
