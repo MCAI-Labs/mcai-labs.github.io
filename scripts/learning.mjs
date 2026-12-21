@@ -37,7 +37,44 @@ export async function testLearning(page, root, fits) {
   assert.match(await text('#os-001 output'), /有效/);
   await el('#er-001 button[data-lab]').click();
   await fits();
+  const tracks = [
+    ['ai-coding', 'ai-001', '03-context-engineering', 'ai-编程实战'],
+    ['rust-course', 'rs-001', '01-getting-started', 'rust-课堂'],
+    ['embedded-rust', 'er-001', '09-graphics', 'rust-嵌入式'],
+    ['open-source-lab', 'os-001', 'projects/motemq', '开源工坊'],
+  ];
+  const plan = 'https://github.com/MCAI-Labs/roadmap/blob/main/series/content-roadmap.md';
+  const previewCodes = new Map();
+  for (const [repo, code, chapter, anchor] of tracks) {
+    await go(repo + '/');
+    const href = `/${repo}/${code}/`;
+    const row = el('.chapter').filter({has: el(`h3 a[href$="/${chapter}/"]`)});
+    assert(await el(`.course-start a[href="${href}"]`).isVisible());
+    assert.equal(await row.locator(`.chapter-lessons a[href="${href}"]`).count(), 1);
+    const planned = (await el('.chapter-lessons div:nth-child(2) li').allTextContents())
+      .flatMap(item => item.match(/^[A-Z]{2}-\d{3}(?= · )/) ?? []).sort();
+    previewCodes.set(repo, planned.slice(0, 3));
+    const visible = await el('.course-start .entry b').allTextContents();
+    assert(planned.every(code => !visible.includes(code)), `${repo} lists a published lesson as planned`);
+    assert.equal(await el(`.chapter-guide a[href="${plan}#${anchor}"]`).count(), 1);
+    if (repo === 'embedded-rust') {
+      assert(await el('.course-start a[href="/embedded-rust/er-002/"]').isVisible());
+      assert.equal(await row.locator('a[href="/embedded-rust/er-002/"]').count(), 1);
+    }
+    if (repo === 'open-source-lab') {
+      assert.equal(await el('.course-start a[href="/open-source-lab/os-000/"]').count(), 0);
+      assert(await el('.entry[href="/open-source-lab/os-000/"]').isVisible());
+    }
+  }
   await go('roadmap/');
+  for (const [repo, code, , anchor] of tracks) {
+    const group = el(`.route-track#${repo}`);
+    assert(await group.locator(`a[href="/${repo}/${code}/"]`).isVisible());
+    const link = group.locator(`a[href="${plan}#${anchor}"]`);
+    assert(await link.isVisible());
+    for (const planned of previewCodes.get(repo)) assert((await link.textContent()).includes(planned));
+  }
+  assert(await el(`.route-next a[href="${plan}#其余-360-篇的阶段目标"]`).isVisible());
   await el('[data-done="rs-001"]').click();
   await go('rust-course/rs-001/');
   assert.match(await text('#done'), /已完成/);

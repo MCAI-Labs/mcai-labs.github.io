@@ -61,3 +61,22 @@ canvas{width:100%;display:block;margin:18px 0;background:#091d35}
 small{color:var(--gray);font-size:12px}
 .bench small,.tile small{color:var(--rust)}
 .project:target{scroll-margin-top:110px}
+
+.course-start,.chapter-guide,.route-next{margin:32px 0}
+.course-start .entry{margin-top:12px;border-inline-start:4px solid var(--orange)}
+.course-start h3{margin:8px 0;font-size:22px;line-height:1.4}
+.chapter-guide h2{scroll-margin-top:20px}
+.chapter-guide>p,.route-intro{color:var(--gray)}
+.chapter-guide>p a,.chapter-lessons a,.route-track>p a,.route-next>p a{text-decoration:underline;text-underline-offset:.18em}
+.chapter-list{list-style:none;padding:0}
+.chapter{padding:16px 0;border-top:1px solid var(--line)}
+.chapter h3{font-size:17px;margin:0 0 10px}
+.chapter-lessons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px 24px;margin:0;font-size:15px}
+.chapter-lessons dt{font-weight:700}
+.chapter-lessons dd{margin:4px 0 0;color:var(--gray)}
+.chapter-lessons ul{list-style:none;padding:0}
+.chapter-lessons li+li{margin-top:5px}
+.route-track{margin-bottom:30px}
+.route-track .node{margin:12px 0}
+.route-track .node h4{margin:6px 0 12px;font-size:21px;line-height:1.4}
+@media(max-width:560px){.chapter-lessons{grid-template-columns:1fr}}

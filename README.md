@@ -56,7 +56,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 ## 第七期 · 学习与实践
 
-- [学习路线](https://www.mcai-labs.com/roadmap/) 根据实际课时生成，课程难度、先修知识和实验映射见 `scripts/learning.py`。项目数据来自四个公开 GitHub 仓库，每次同步仅保存 Stars、Forks 和最近推送的 UTC 日期。
+- [学习路线](https://www.mcai-labs.com/roadmap/) 按栏目列出已上线的教程，课程难度、先修知识和实验映射见 `scripts/learning.py`。各栏目页的章节和计划课时来自同次同步的仓库首页 README 表格（末两列为「已上线课时」和「计划课时」）。官网以实际生成的课时页面判断上线状态，完整规划维护在 [roadmap](https://github.com/MCAI-Labs/roadmap/blob/main/series/content-roadmap.md)。项目数据来自四个公开 GitHub 仓库，每次同步仅保存 Stars、Forks 和最近推送的 UTC 日期。
 - [在线实验](https://www.mcai-labs.com/labs/) 使用独立 Rust 模块 `labs/lib.rs`。先运行 `rustup target add wasm32-unknown-unknown`，再运行完整构建。AGENTS.md 仅做本地启发式检查，输入不保存。刷屏为按行模拟，不包含硬件时序。MQTT 采用 OS-001 版本的具体主题名规则。
 - [我的学习](https://www.mcai-labs.com/me/) 支持标记完成、收藏、继续阅读、导入和导出。课程与实验记录保存在当前站点的 localStorage，退出或隐藏页面时记录滚动位置。阅读设置单独保存，不包含在备份中。公众号入口提供搜索指引，未嵌入第三方统计。
 - 部署后 Chrome 验证三个宽度下的搜索、阅读、实验与本地数据恢复。质量检查使用 `python3 scripts/monitor.py` 检查 HTTPS、路径与 301，额外跳转发出警告，终点或状态异常会失败。发布后用 Lighthouse 12.8.2 检查首页和实验室，分数写入 Actions 摘要。没有内容变化的定时检查只执行跳转监测。

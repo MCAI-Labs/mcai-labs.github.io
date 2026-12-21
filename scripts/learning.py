@@ -2,8 +2,18 @@
 from datetime import date
 from html import escape
 import json
+from pathlib import Path
+import re
 from urllib.parse import urlsplit
 from reading import lesson_order
+
+PLAN = "https://github.com/MCAI-Labs/roadmap/blob/main/series/content-roadmap.md"
+TRACKS = {
+    "ai-coding": ("AI", "ai-编程实战", "可以从 03 · 项目上下文的 AI-001 开始。01 · 工具入门和 02 · 提示词与需求各有后续安排。"),
+    "rust-course": ("RS", "rust-课堂", "RS-001 属于 01 · 安装、Cargo 与第一个程序。可以从算一帧的字节数开始。"),
+    "embedded-rust": ("ER", "rust-嵌入式", "ER-001 和 ER-002 都在 09 · 图形与刷新，建议先做分批刷屏，再做局部更新。"),
+    "open-source-lab": ("OS", "开源工坊", "源码按项目及工程主题分组，OS 课号在整个栏目内连续编号。OS-001 在 MoteMQ 分组，OS-000 是单列的创刊篇。"),
+}
 
 # First public lesson commits, not WeChat publication dates.
 COURSES = {
@@ -20,9 +30,69 @@ PROJECTS = [
 ]
 
 
+def chapter_rows(repo):
+    """Read the chapter table from the same snapshot as the lesson sources."""
+    lines = (Path("sources") / repo / "README.md").read_text(encoding="utf-8").splitlines()
+    header = next((i for i, line in enumerate(lines) if line.rstrip().endswith("| 已上线课时 | 计划课时 |")), None)
+    if header is None:
+        raise ValueError(f"{repo}: missing chapter and lesson table")
+    for line in lines[header + 2:]:
+        if not line.startswith("|"):
+            break
+        cells = re.split(r"(?<!\\)\|", line.strip().strip("|"))
+        chapter, _, _, plans = [cell.strip().replace(r"\|", "|") for cell in cells]
+        match = re.fullmatch(r"\[([^\]]+)\]\((?:\./)?([\w/-]+)/\)", chapter)
+        if match is None:
+            raise ValueError(f"{repo}: invalid chapter link {chapter!r}")
+        label, directory = match.groups()
+        yield label, directory, [item.strip() for item in plans.split("<br>") if item.strip() not in ("", "暂无", "—")]
+
+
+def chapter_guide(repo, lessons, chapters):
+    prefix, anchor, example = TRACKS[repo]
+    plan = f"{PLAN}#{anchor}"
+    explanation = (
+        f"章节前的数字（如 01、02、03）对应源码的主题目录。{prefix}-001 这类课号标识本栏的一篇教程。"
+        if repo != "open-source-lab" else ""
+    )
+    published = {}
+    for code, lesson in lessons.items():
+        source = urlsplit(lesson["source"]).path.split("/", 5)[5]
+        directory = source.rstrip("/").rsplit("/", 1)[0]
+        published.setdefault(directory, []).append((code, lesson))
+    rows = []
+    for label, directory, plans in chapters:
+        chapter = f"https://github.com/MCAI-Labs/{repo}/tree/main/{directory}/"
+        live = [
+            f'<li><a href="{lesson["url"]}">{code.upper()} · {escape(lesson["title"])}</a></li>'
+            for code, lesson in published.get(directory, [])
+        ]
+        future = [
+            f"<li>{escape(item)}</li>" for item in plans
+            if item.partition(" · ")[0].lower() not in lessons
+        ]
+        live_html = ''.join(live) or '<li>暂无</li>'
+        future_html = ''.join(future) or f'<li><a href="{plan}">见栏目路线图 ↗</a></li>'
+        rows.append(f"""<li class="chapter">
+            <h3><a href="{chapter}">{escape(label)} ↗</a></h3>
+            <dl class="chapter-lessons">
+              <div><dt>已上线</dt><dd><ul>{live_html}</ul></dd></div>
+              <div><dt>计划课时</dt><dd><ul>{future_html}</ul></dd></div>
+            </dl>
+          </li>""")
+    return f"""<section class="chapter-guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">章节与课时</h2>
+      <p>{explanation}{example}</p>
+      <p><a href="{plan}">查看本栏课时规划、前置课和实验依据 ↗</a> · <a href="/roadmap/">网站学习路线</a></p>
+      <ul class="chapter-list">{''.join(rows)}</ul>
+    </section>"""
+
+
 def compile_learning(root, pages):
     lessons = sorted([p for p in pages if pages[p].snapshot], key=lesson_order)
-    latest, roadmap, experiments, catalog = [], [], [], {}
+    latest, experiments, catalog = [], [], {}
+    tracks = {repo: {} for repo in TRACKS}
+    roadmap = {repo: [] for repo in TRACKS}
     for p in lessons:
         meta = pages[p].meta
         code = p.parent.name
@@ -30,6 +100,8 @@ def compile_learning(root, pages):
         track = pages[p.parent.parent / "index.html"].meta["og:title"].split(" | ")[0]
         title = meta["citation_title"]
         catalog[code] = dict(url=url, title=title, track=track)
+        repo = p.parent.parent.name
+        tracks[repo][code] = dict(url=url, title=title, source=pages[p].snapshot)
         day, lab, level, start = COURSES.get(code, ("", "", "", ""))
         day = meta.get("article:published_time", day)
         if day:
@@ -41,8 +113,8 @@ def compile_learning(root, pages):
             experiments.append(f'<a class="tile" href="/labs/#{code}"><small>{code.upper()}</small><strong>{lab} →</strong></a>')
         latest.append((day, f'<a class="lesson" href="{url}"><b>{code.upper()}</b><strong>{escape(title)}</strong><span>{day or escape(track)}</span>→</a>'))
         requirement = f'{level} · 无需硬件 · {start}' if level else escape(track)
-        roadmap.append(f"""<section class="bench node"><small>{code.upper()}　/　{escape(track)}</small>
-            <h2><a href="{url}">{escape(title)} →</a></h2><p>{requirement}</p>
+        roadmap[repo].append(f"""<section class="bench node"><small>{code.upper()}</small>
+            <h4><a href="{url}">{escape(title)} →</a></h4><p>{requirement}</p>
             <div class="tools"><button data-done="{code}">标记完成</button>{link}
             <a href="{escape(pages[p].snapshot)}">配套源码 ↗</a></div></section>""")
     (root / "lessons.json").write_text(json.dumps(catalog, ensure_ascii=False))
@@ -67,6 +139,32 @@ def compile_learning(root, pages):
     for name, items in [("experiments", experiments), ("projects", cards)]:
         html = html.replace(f"<!-- {name} -->", '<div class="cards">' + "".join(items) + "</div>")
     home.write_text(html)
+    groups = []
+    for repo, (prefix, anchor, _) in TRACKS.items():
+        section = root / repo / "index.html"
+        chapters = list(chapter_rows(repo))
+        section.write_text(section.read_text().replace("<!-- chapter-guide -->", chapter_guide(repo, tracks[repo], chapters)))
+        title = pages[section].meta["og:title"].removesuffix(" | 沐宸AI")
+        planned = sorted({
+            code for _, _, plans in chapters for item in plans
+            if re.fullmatch(rf"{prefix}-\d{{3}}", code := item.partition(" · ")[0])
+            and code.lower() not in tracks[repo]
+        })
+        preview = "、".join(planned[:3]) + (" 等" if len(planned) > 3 else "")
+        plan_label = f"计划课时 · {preview}" if preview else "计划课时"
+        groups.append(f"""<section class="route-track" id="{repo}" aria-labelledby="{repo}-title">
+          <h3 id="{repo}-title">{escape(title)}</h3>
+          <div class="route">{''.join(roadmap[repo])}</div>
+          <p><a href="/{repo}/#guide-title">章节与课时</a> · <a href="{PLAN}#{anchor}">{plan_label} ↗</a></p>
+        </section>""")
     route = root / "roadmap/index.html"
-    route.write_text(route.read_text().replace("<!-- roadmap -->",
-        '<div class="route">' + "".join(roadmap) + '</div><a class="feature" href="/smart-display/">智慧屏专题 →　下一步 · 上板验证（规划中）</a><a class="crumb" href="https://github.com/MCAI-Labs/roadmap">GitHub 完整计划 ↗</a>'))
+    route.write_text(route.read_text().replace("<!-- roadmap -->", f"""
+      <p class="route-intro">源码里的 01、02、03 是主题目录编号。AI、RS、ER、OS 开头的课号对应各栏目的独立教程，开源工坊的源码按项目和主题分组。可以直接开始下面已上线的课，各栏的计划入口列出待写课时。</p>
+      <h2 id="route-start">已上线教程</h2>
+      {''.join(groups)}
+      <section class="route-next" aria-labelledby="route-next">
+        <h2 id="route-next">后续规划</h2>
+        <p><a href="{PLAN}">首批 40 篇课时明细 ↗</a> · <a href="{PLAN}#其余-360-篇的阶段目标">后续 360 篇阶段目标 ↗</a></p>
+        <a class="feature" href="/smart-display/">智慧屏专题 →　下一步 · 上板验证（规划中）</a>
+        <p><a class="crumb" href="https://github.com/MCAI-Labs/roadmap">GitHub 完整计划 ↗</a></p>
+      </section>"""))
