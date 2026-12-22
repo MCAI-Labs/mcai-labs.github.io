@@ -26,6 +26,19 @@ class Coverage(unittest.TestCase):
         read.side_effect = [f"<urlset>{entries}</urlset>", json.dumps({"articles": dates, "lastmod": dates})]
         self.assertEqual(sc.inventory(None), dates)
 
+    @patch.object(sc, "read_live")
+    def test_news_manifest_must_match_sitemap_but_is_not_inspected(self, read):
+        news = sc.BASE + "ai-news/2026-12-22/morning/"
+        dates = {**self.dates, news: "2026-12-22"}
+        entries = "".join(f"<url><loc>{u}</loc><lastmod>{d}</lastmod></url>" for u, d in dates.items())
+        xml = f"<urlset>{entries}</urlset>"
+        good = json.dumps({"articles": dates, "lastmod": dates})
+        stale = json.dumps({"articles": dates, "lastmod": {**dates, news: "2026-12-21"}})
+        read.side_effect = [xml, good, xml, stale]
+        self.assertEqual(sc.inventory(None), self.dates)
+        with self.assertRaisesRegex(ValueError, "文章清单与站点地图不一致"):
+            sc.inventory(None)
+
     @patch.object(sc, "api")
     def test_missing_auth(self, api):
         summary, _ = sc.report(self.dates, None, True)

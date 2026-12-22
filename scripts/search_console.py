@@ -50,14 +50,20 @@ def inventory(expected):
         raise ValueError("线上站点地图与本次构建不一致")
     nodes = ET.fromstring(xml)
     pattern = re.escape(BASE) + "(" + "|".join(TRACKS) + ")/[a-z]+-[0-9]+/"
-    dates = {node.findtext("{*}loc"): node.findtext("{*}lastmod") for node in nodes
-             if node.findtext("{*}loc") == BASE + "story/" or re.fullmatch(pattern, node.findtext("{*}loc", ""))}
+    sitemap_dates = {node.findtext("{*}loc", ""): node.findtext("{*}lastmod") for node in nodes}
+    monitored = {url: stamp for url, stamp in sitemap_dates.items()
+                 if url == BASE + "story/" or re.fullmatch(pattern, url)}
     manifest = json.loads(read_live(BASE + MANIFEST))
-    if not dates or dates != manifest.get("lastmod") or set(dates) != set(manifest["articles"]):
+    published = manifest.get("lastmod", {})
+    if (not monitored or set(published) != set(manifest["articles"])
+            or not monitored.keys() <= published.keys()
+            or any(not stamp or sitemap_dates.get(url) != stamp for url, stamp in published.items())):
         raise ValueError("文章清单与站点地图不一致")
-    for stamp in dates.values():
+    # Validate every published article, including news. Inspect only the course
+    # and story URLs covered by the existing Google and Bing reports.
+    for stamp in published.values():
         datetime.fromisoformat(stamp)
-    return dates
+    return monitored
 
 
 def classify(result):
