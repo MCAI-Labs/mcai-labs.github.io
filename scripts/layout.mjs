@@ -181,11 +181,11 @@ try {
     assert.equal(await page.locator('article img[alt]').count(), 4);
     assert(await page.locator('article a[href="/story/"]').count());
     assert((await page.locator('article').innerText()).includes('WearBase'));
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), page.url());
+    assert(await page.locator('article a[href="/ai-coding/ai-001/"]').count());
     await page.goto(root + 'ai-news/2026-12-22/morning/');
     await fits();
     await checkFollow();
-    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), page.url());
-    assert(await page.locator('article a[href="/ai-coding/ai-001/"]').count());
     await testLearning(page,root,fits);
     // Chromium can cancel a redundant favicon load when navigating. Its payload was
     // verified above, and fits still decodes the displayed logo on every page.
