@@ -30,8 +30,20 @@ try {
       await page.locator('img').evaluateAll(images => Promise.all(images.map(img => { img.loading = 'eager'; return img.decode(); })));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
     };
+    const checkFollow = async () => {
+      const panel = page.getByRole('region', {name: '关注沐宸AI'});
+      const qr = panel.locator('img');
+      assert.equal(await panel.count(), 1);
+      assert.equal(await qr.getAttribute('src'), '/images/wechat-follow-card.png');
+      assert(await qr.evaluate(img => img.naturalWidth > 0 && img.getBoundingClientRect().width > 0));
+      assert.equal(await panel.getByRole('link', {name: '打开今日头条主页 ↗'}).getAttribute('href'),
+        'https://www.toutiao.com/c/user/3993834049/');
+    };
     await page.goto(root);
     await fits();
+    await checkFollow();
+    await page.locator('.hero a[href="#wechat"]').click();
+    assert(page.url().endsWith('#wechat'));
     assert.equal(await page.locator('.card').count(), 4);
     assert(await page.locator('.brand img').evaluate(img => img.naturalWidth > 0));
     const favicon = new URL(await page.locator('link[rel="icon"]').getAttribute('href'), root).href;
@@ -49,6 +61,7 @@ try {
     await page.locator('.hero a[href="' + community + '"]').click();
     await page.waitForURL(new URL(community, root).href);
     await fits();
+    await checkFollow();
     const invite = await page.locator('#whatsapp a').getAttribute('href');
     assert.match(invite, /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/);
     const aboutQr = page.locator('#whatsapp img');
@@ -78,6 +91,7 @@ try {
       if (page.url() !== root + link) await page.goto(root + link);
       await fits();
       await checkArticleInvite();
+      await checkFollow();
       if (link === 'ai-coding/ai-001/') {
         assert.equal(await page.locator('article img[alt]').count(), 4);
         assert(await page.locator('article a[href="/open-source-lab/os-000/"]').count());
@@ -162,9 +176,11 @@ try {
     await page.goto(root + 'story/');
     await fits();
     await checkArticleInvite();
+    await checkFollow();
     await page.goto(root + 'open-source-lab/os-000/');
     await fits();
     await checkArticleInvite();
+    await checkFollow();
     assert.equal(await page.locator('article img[alt]').count(), 4);
     assert(await page.locator('article a[href="/story/"]').count());
     assert((await page.locator('article').innerText()).includes('WearBase'));

@@ -18,6 +18,7 @@
 {% if section.path == "/labs/" %}{% include "labs.html" %}{% elif section.path == "/me/" %}{% include "me.html" %}{% elif section.path == "/roadmap/" %}<!-- roadmap -->{% endif %}
 <article>{% if section.path == "/about/" %}{% include "portrait.html" %}{% endif %}{{ section.content | safe }}</article>
 {% if section.path == "/about/" %}
+{% include "follow.html" %}
 <section class="bench" id="whatsapp" aria-labelledby="whatsapp-title">
   <h2 id="whatsapp-title">加入 WhatsApp 社群</h2>
   <p>在「沐宸AI · MCAI Labs」社群交流 AI 编程、Rust、智慧屏和开源项目。加入后可以进入「技术交流 · Tech Discussion」分享问题和项目进展。</p>
@@ -25,7 +26,6 @@
   <img class="whatsapp-qr" src="/images/whatsapp-community-qr.png" width="240" height="240" alt="沐宸AI · MCAI Labs 的 WhatsApp 社群邀请二维码">
   <p>手机上可直接点邀请链接，也可以用 WhatsApp 扫描二维码。</p>
 </section>
-<section class="bench" id="wechat"><strong>微信公众号 · 沐宸AI</strong><p>打开微信，搜索「沐宸AI」，选择公众号，关注皮哥的研发故事。</p></section>
 {% endif %}
 </div>
 {% endblock body %}

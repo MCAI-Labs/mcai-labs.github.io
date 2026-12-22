@@ -37,6 +37,15 @@ textarea{resize:vertical}
 .whatsapp-invite-link:hover{border-color:var(--rust);color:var(--rust)}
 .whatsapp-invite img{justify-self:center}
 @media(max-width:520px){.whatsapp-invite{grid-template-columns:minmax(0,1fr);gap:14px}}
+.follow h2{margin:0 0 16px}
+.follow-platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.follow-platform h3{margin:0;font-size:18px;line-height:1.4}
+.follow-platform p{margin:6px 0 12px}
+.follow-qr-link{display:block;width:min(100%,420px);border-radius:8px}
+.follow-qr-link img{display:block;width:100%;height:auto;border-radius:inherit}
+.follow-action{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--wash);color:var(--blue);font-weight:600}
+.follow-action:hover{border-color:var(--rust);color:var(--rust)}
+@media(max-width:620px){.follow-platforms{grid-template-columns:minmax(0,1fr);gap:18px}}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
 .fields label{min-width:0}
 output,.flow{display:block;white-space:pre-wrap;padding:18px;border-radius:12px;background:#0a213f;color:#ffb073;font:600 16px/1.8 ui-monospace,monospace}
