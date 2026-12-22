@@ -1,7 +1,11 @@
 +++
-title = "开源项目"
-description = "皮哥维护的四个 Rust 项目。从一个具体问题出发，找到值得读的代码。"
+title = "项目"
+description = "阅读沐宸AI 的 AI 快讯，或从一个具体问题出发，了解皮哥维护的四个 Rust 开源项目。"
 +++
+## AI 快讯
+
+从官方发布和开发案例中挑出值得关注的变化，再用实际工程问题做小实验。[查看隔夜快讯、午间快报和晚间实测](/ai-news/)。
+
 ## MoteFrame · 微构
 
 资源有限的设备如何处理显示、存储和蓝牙通信？从[低内存 UI 示例](https://github.com/byx-darwin/moteframe/tree/main/examples/ui-low-memory)入手，对照 [ER-001](/embedded-rust/er-001/) 检查渲染结果。
