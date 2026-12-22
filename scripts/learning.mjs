@@ -75,6 +75,12 @@ export async function testLearning(page, root, fits) {
   ];
   const plan = 'https://github.com/MCAI-Labs/roadmap/blob/main/series/content-roadmap.md';
   const previewCodes = new Map();
+  const catalog = await page.evaluate(async () => {
+    const response = await fetch('/lessons.json');
+    if (!response.ok) throw new Error('Could not load the lesson catalog');
+    return response.json();
+  });
+  let firstBatchTotal = 0;
   for (const [repo, code, chapter, anchor] of tracks) {
     await go(repo + '/');
     const href = `/${repo}/${code}/`;
@@ -86,7 +92,15 @@ export async function testLearning(page, root, fits) {
     previewCodes.set(repo, planned.slice(0, 3));
     const visible = await el('.course-start .entry b').allTextContents();
     assert(planned.every(code => !visible.includes(code)), `${repo} lists a published lesson as planned`);
-    assert.equal(await el(`.chapter-guide a[href="${plan}#${anchor}"]`).count(), 1);
+    assert.equal(await el(`.chapter-guide > p > a[href="${plan}#${anchor}"]`).count(), 1);
+    const prefix = code.slice(0, 2);
+    const firstBatch = Array.from({ length: 10 }, (_, i) =>
+      catalog[`${prefix}-${String(i + 1).padStart(3, '0')}`]).filter(Boolean);
+    firstBatchTotal += firstBatch.length;
+    assert((await el('.chapter-guide > p > strong').textContent()).includes(`${firstBatch.length}/10`));
+    for (const lesson of firstBatch) {
+      assert.equal(await el(`.chapter-lessons a[href="${lesson.url}"]`).count(), 1);
+    }
     if (repo === 'embedded-rust') {
       assert(await el('.course-start a[href="/embedded-rust/er-002/"]').isVisible());
       assert.equal(await row.locator('a[href="/embedded-rust/er-002/"]').count(), 1);
@@ -97,6 +111,7 @@ export async function testLearning(page, root, fits) {
     }
   }
   await go('roadmap/');
+  assert(await el('.route-intro + h2 + p').textContent().then(value => value.includes(`${firstBatchTotal}/40`)));
   for (const [repo, code, , anchor] of tracks) {
     const group = el(`.route-track#${repo}`);
     assert(await group.locator(`a[href="/${repo}/${code}/"]`).isVisible());

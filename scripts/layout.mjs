@@ -34,6 +34,11 @@ try {
     await fits();
     assert.equal(await page.locator('.card').count(), 4);
     assert(await page.locator('.brand img').evaluate(img => img.naturalWidth > 0));
+    const favicon = new URL(await page.locator('link[rel="icon"]').getAttribute('href'), root).href;
+    await page.evaluate(async url => {
+      const response = await fetch(url);
+      if (!response.ok || !(await response.blob()).size) throw new Error(`Missing favicon: ${url}`);
+    }, favicon);
     const art = await page.locator('.hero').evaluate(el => getComputedStyle(el,'::before').backgroundImage);
     assert(art.includes('.webp'));
     const preload = await page.evaluate(() => [...document.querySelectorAll('link[rel=preload][as=image]')]
@@ -166,7 +171,10 @@ try {
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), page.url());
     assert(await page.locator('article a[href="/ai-coding/ai-001/"]').count());
     await testLearning(page,root,fits);
-    assert.deepEqual(errors, []);
+    // Chromium can cancel a redundant favicon load when navigating. Its payload was
+    // verified above, and fits still decodes the displayed logo on every page.
+    assert.deepEqual(errors.filter(error =>
+      !(Array.isArray(error) && error[0] === favicon && error[1] === 'net::ERR_ABORTED')), []);
     console.log(width, 'px passed: layout, full-text search, pager, contents, clipboard, progress and lessons');
     await page.close();
   }

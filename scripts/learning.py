@@ -9,9 +9,9 @@ from reading import lesson_order
 
 PLAN = "https://github.com/MCAI-Labs/roadmap/blob/main/series/content-roadmap.md"
 TRACKS = {
-    "ai-coding": ("AI", "ai-编程实战", "可以从 03 · 项目上下文的 AI-001 开始。01 · 工具入门和 02 · 提示词与需求各有后续安排。"),
-    "rust-course": ("RS", "rust-课堂", "RS-001 属于 01 · 安装、Cargo 与第一个程序。可以从算一帧的字节数开始。"),
-    "embedded-rust": ("ER", "rust-嵌入式", "ER-001 和 ER-002 都在 09 · 图形与刷新，建议先做分批刷屏，再做局部更新。"),
+    "ai-coding": ("AI", "ai-编程实战", "可以从 03 · 项目上下文的 AI-001 开始。后续从理解仓库、写验收任务到复验实验，按课号衔接。"),
+    "rust-course": ("RS", "rust-课堂", "RS-001 属于 01 · 安装、Cargo 与第一个程序。从算一帧的字节数开始，逐步增加行间隔、格式及命令行参数。"),
+    "embedded-rust": ("ER", "rust-嵌入式", "ER-001 和 ER-002 都在 09 · 图形与刷新，建议先做分批刷屏与局部更新，再看模拟总线和验收报告。"),
     "open-source-lab": ("OS", "开源工坊", "源码按项目及工程主题分组，OS 课号在整个栏目内连续编号。OS-001 在 MoteMQ 分组，OS-000 是单列的创刊篇。"),
 }
 
@@ -46,6 +46,10 @@ def chapter_rows(repo):
             raise ValueError(f"{repo}: invalid chapter link {chapter!r}")
         label, directory = match.groups()
         yield label, directory, [item.strip() for item in plans.split("<br>") if item.strip() not in ("", "暂无", "—")]
+
+
+def first_batch_count(lessons, prefix):
+    return sum(f"{prefix.lower()}-{number:03}" in lessons for number in range(1, 11))
 
 
 def chapter_guide(repo, lessons, chapters):
@@ -83,6 +87,7 @@ def chapter_guide(repo, lessons, chapters):
     return f"""<section class="chapter-guide" aria-labelledby="guide-title">
       <h2 id="guide-title">章节与课时</h2>
       <p>{explanation}{example}</p>
+      <p><strong>首批课时 · {first_batch_count(lessons, prefix)}/10 篇已上线</strong></p>
       <p><a href="{plan}">查看本栏课时规划、前置课和实验依据 ↗</a> · <a href="/roadmap/">网站学习路线</a></p>
       <ul class="chapter-list">{''.join(rows)}</ul>
     </section>"""
@@ -140,6 +145,7 @@ def compile_learning(root, pages):
         html = html.replace(f"<!-- {name} -->", '<div class="cards">' + "".join(items) + "</div>")
     home.write_text(html)
     groups = []
+    first_batch_total = 0
     for repo, (prefix, anchor, _) in TRACKS.items():
         section = root / repo / "index.html"
         chapters = list(chapter_rows(repo))
@@ -152,8 +158,11 @@ def compile_learning(root, pages):
         })
         preview = "、".join(planned[:3]) + (" 等" if len(planned) > 3 else "")
         plan_label = f"计划课时 · {preview}" if preview else "计划课时"
+        current_count = first_batch_count(tracks[repo], prefix)
+        first_batch_total += current_count
         groups.append(f"""<section class="route-track" id="{repo}" aria-labelledby="{repo}-title">
           <h3 id="{repo}-title">{escape(title)}</h3>
+          <p>首批 {current_count}/10 篇已上线</p>
           <div class="route">{''.join(roadmap[repo])}</div>
           <p><a href="/{repo}/#guide-title">章节与课时</a> · <a href="{PLAN}#{anchor}">{plan_label} ↗</a></p>
         </section>""")
@@ -161,6 +170,7 @@ def compile_learning(root, pages):
     route.write_text(route.read_text().replace("<!-- roadmap -->", f"""
       <p class="route-intro">源码里的 01、02、03 是主题目录编号。AI、RS、ER、OS 开头的课号对应各栏目的独立教程，开源工坊的源码按项目和主题分组。可以直接开始下面已上线的课，各栏的计划入口列出待写课时。</p>
       <h2 id="route-start">已上线教程</h2>
+      <p><strong>首批进度 · {first_batch_total}/40 篇已上线</strong></p>
       {''.join(groups)}
       <section class="route-next" aria-labelledby="route-next">
         <h2 id="route-next">后续规划</h2>
