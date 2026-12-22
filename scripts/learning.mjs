@@ -11,6 +11,11 @@ export async function testLearning(page, root, fits) {
   await go('');
   assert.equal(await el('.tile').count(), 8);
   assert(await el('.lesson').count() > 0);
+  const introductoryLessons = await el('#quick-start a').evaluateAll(links => links.map(a => a.pathname));
+  assert.deepEqual(introductoryLessons, [
+    '/ai-coding/ai-001/', '/rust-course/rs-001/', '/embedded-rust/er-001/', '/open-source-lab/os-001/',
+  ]);
+
   await go('labs/');
   await el('#os-001 output').waitFor();
   const questions = el('.lab-index a');
