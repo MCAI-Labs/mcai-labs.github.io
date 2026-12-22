@@ -33,6 +33,10 @@ class BingThrottle(BingError):
     """Stop issuing requests when Bing rate-limits the host or account."""
 
 
+class BingTemporaryFault(BingError):
+    """Bing reported an internal or unknown error for an otherwise valid request."""
+
+
 def classify_http_error(error):
     code = None
     if error.code in (400, 429):
@@ -55,8 +59,11 @@ def classify_http_error(error):
     message = f"HTTP {error.code}"
     if code is not None:
         message += f" · Bing {ERROR_CODES[code]} ({code})"
-    kind = BingThrottle if error.code == 429 or code in (4, 5) else BingError
-    return kind(message)
+    if error.code == 429 or code in (4, 5):
+        return BingThrottle(message)
+    if code in (1, 2):
+        return BingTemporaryFault(message)
+    return BingError(message)
 
 
 def query(key, article=None, *, feeds=False):
@@ -79,7 +86,9 @@ def query(key, article=None, *, feeds=False):
             return payload["d"]
         except HTTPError as exc:
             if exc.code not in (500, 502, 503, 504) or attempt == 2:
-                raise classify_http_error(exc) from None
+                fault = classify_http_error(exc)
+                if not isinstance(fault, BingTemporaryFault) or attempt > 0:
+                    raise fault from None
         except (URLError, HTTPException, OSError):
             if attempt == 2:
                 raise BingError("连接失败") from None
@@ -202,9 +211,14 @@ if __name__ == "__main__":
     if SITE != "https://www.mcai-labs.com/" or os.getenv("GITHUB_REF") != "refs/heads/main":
         sys.exit("Production main only")
     dates = inventory(os.getenv("EXPECTED_MAP"))
-    if os.getenv("BING_TUTORIALS_ONLY") == "true":
+    course = os.getenv("BING_COURSE", "").strip().upper()
+    if course or os.getenv("BING_TUTORIALS_ONLY") == "true":
         dates = tutorial_dates(dates)
-        if len(dates) != 40:
+        if course:
+            dates = {url: stamp for url, stamp in dates.items() if url.split("/")[-2].upper() == course}
+            if len(dates) != 1:
+                sys.exit("复验课号必须属于首批 40 篇教程")
+        elif len(dates) != 40:
             sys.exit(f"首批教程清单应有 40 篇，当前有 {len(dates)} 篇")
     summary, failed = report(dates, os.getenv("BING_WEBMASTER_API_KEY"))
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:

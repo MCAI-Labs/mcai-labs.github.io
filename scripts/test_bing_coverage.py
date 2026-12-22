@@ -79,6 +79,24 @@ class BingTests(unittest.TestCase):
             bing.query("private", self.url)
 
     @patch.object(bing.time, "sleep")
+    @patch.object(bing, "build_opener")
+    def test_unknown_error_retried_once(self, opener, sleep):
+        def vendor_error():
+            return HTTPError("private", 400, "private", {}, io.BytesIO(b'{"ErrorCode":2}'))
+
+        fake_response = opener.return_value.open.return_value.__enter__.return_value
+        fake_response.read.return_value = b'{"d":{"DiscoveryDate":null}}'
+        opener.return_value.open.side_effect = [vendor_error(), opener.return_value.open.return_value]
+        self.assertEqual(bing.query("private", self.url), {"DiscoveryDate": None})
+        sleep.assert_called_once_with(bing.URL_QUERY_INTERVAL)
+
+        sleep.reset_mock()
+        opener.return_value.open.side_effect = [vendor_error(), vendor_error()]
+        with self.assertRaisesRegex(bing.BingTemporaryFault, "UnknownError"):
+            bing.query("private", self.url)
+        sleep.assert_called_once_with(bing.URL_QUERY_INTERVAL)
+
+    @patch.object(bing.time, "sleep")
     @patch.object(bing, "query")
     def test_pace_and_stop_when_throttled(self, query, sleep):
         dates = {bing.SITE + f"ai-coding/ai-{number:03d}/": "2026-12-17"
