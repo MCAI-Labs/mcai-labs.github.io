@@ -12,6 +12,10 @@ on:
         description: Resubmit the verified sitemap
         type: boolean
         default: false
+      bing_only:
+        description: Read Bing coverage for the first 40 tutorials only
+        type: boolean
+        default: false
   workflow_call:
     secrets:
       BING_WEBMASTER_API_KEY:
@@ -67,7 +71,7 @@ jobs:
           path: filename.txt
           retention-days: 1
   coverage:
-    if: inputs.prepare_file != true && github.ref == 'refs/heads/main' && github.repository == 'MCAI-Labs/mcai-labs.github.io'
+    if: inputs.prepare_file != true && inputs.bing_only != true && github.ref == 'refs/heads/main' && github.repository == 'MCAI-Labs/mcai-labs.github.io'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -114,10 +118,26 @@ jobs:
           SUBMIT: ${{ inputs.submit || false }}
           EXPECTED_MAP: ${{ inputs.expected }}
         run: python3 scripts/search_console.py
+
+  bing:
+    if: inputs.prepare_file != true && github.ref == 'refs/heads/main' && github.repository == 'MCAI-Labs/mcai-labs.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: mcai-bing-coverage
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify Bing coverage reporting
+        if: inputs.bing_only
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts
       - name: Read Bing index and URL statistics
-        if: ${{ !cancelled() }}
-        timeout-minutes: 4
         env:
           EXPECTED_MAP: ${{ inputs.expected }}
           BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+          BING_TUTORIALS_ONLY: ${{ inputs.bing_only || false }}
         run: python3 scripts/bing_coverage.py

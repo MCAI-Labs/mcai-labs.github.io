@@ -1,3 +1,4 @@
+import io
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -57,9 +58,44 @@ class BingTests(unittest.TestCase):
 
     @patch.object(bing.time, "sleep")
     @patch.object(bing, "build_opener")
-    def test_redaction_and_retry(self, opener, sleep):
-        opener.return_value.open.side_effect = HTTPError("private", 429, "private", {}, None)
-        with self.assertRaises(bing.BingError) as error:
+    def test_throttle_is_identified_without_echoing_the_response(self, opener, sleep):
+        opener.return_value.open.side_effect = HTTPError(
+            "private-key-in-url", 400, "private", {},
+            io.BytesIO(b'{"ErrorCode":5,"Message":"private-key-in-body"}'))
+        with self.assertRaisesRegex(bing.BingThrottle, r"^HTTP 400 · Bing ThrottleHost \(5\)$"):
             bing.query("private", self.url)
-        self.assertEqual(str(error.exception), "HTTP 429")
-        self.assertEqual(sleep.call_count, 2)
+        sleep.assert_not_called()
+
+    @patch.object(bing, "build_opener")
+    def test_other_400_and_429_stay_distinct(self, opener):
+        opener.return_value.open.side_effect = [
+            HTTPError("private", 400, "private", {}, io.BytesIO(b'{"ErrorCode":7}')),
+            HTTPError("private", 429, "private", {}, io.BytesIO(b"{}")),
+        ]
+        with self.assertRaisesRegex(bing.BingError, "InvalidUrl") as failure:
+            bing.query("private", self.url)
+        self.assertNotIsInstance(failure.exception, bing.BingThrottle)
+        with self.assertRaisesRegex(bing.BingThrottle, "HTTP 429"):
+            bing.query("private", self.url)
+
+    @patch.object(bing.time, "sleep")
+    @patch.object(bing, "query")
+    def test_pace_and_stop_when_throttled(self, query, sleep):
+        dates = {bing.SITE + f"ai-coding/ai-{number:03d}/": "2026-12-17"
+                 for number in (1, 2, 3)}
+        query.side_effect = [
+            [{"Url": bing.MAP, "UrlCount": 40, "Status": "Success"}],
+            [], None, bing.BingThrottle("HTTP 400 · Bing ThrottleHost (5)"),
+        ]
+        body, failed = bing.report(dates, "test")
+        self.assertTrue(failed)
+        self.assertIn("AI-002 查询失败（HTTP 400 · Bing ThrottleHost (5)）", body)
+        self.assertIn("AI-003 未查询", body)
+        self.assertEqual(query.call_count, 4)
+        sleep.assert_called_once_with(bing.URL_QUERY_INTERVAL)
+
+    def test_tutorial_inventory_excludes_editorial_and_future_pages(self):
+        extras = {bing.SITE + part: "2026-12-22"
+                  for part in ("story/", "ai-news/2026-12-22/morning/",
+                               "open-source-lab/os-000/", "ai-coding/ai-011/")}
+        self.assertEqual(bing.tutorial_dates({**self.dates, **extras}), self.dates)

@@ -14,10 +14,49 @@ from urllib.request import Request, build_opener
 from search_console import MAP, SITE, NoRedirect, inventory
 
 HOST = "https://ssl.bing.com/webmaster/api.svc/json/"
+# The API can return ThrottleHost after a run of closely spaced requests.
+URL_QUERY_INTERVAL = 7
+ERROR_CODES = {
+    1: "InternalError", 2: "UnknownError", 3: "InvalidApiKey",
+    4: "ThrottleUser", 5: "ThrottleHost", 6: "UserBlocked", 7: "InvalidUrl",
+    8: "InvalidParameter", 9: "TooManySites", 10: "UserNotFound",
+    11: "NotFound", 12: "AlreadyExists", 13: "NotAllowed",
+    14: "NotAuthorized", 15: "UnexpectedState", 16: "Deprecated",
+}
 
 
 class BingError(RuntimeError):
     """Only locally generated, safe-to-display messages."""
+
+
+class BingThrottle(BingError):
+    """Stop issuing requests when Bing rate-limits the host or account."""
+
+
+def classify_http_error(error):
+    code = None
+    if error.code in (400, 429):
+        try:
+            response = error.read(4096).decode("utf-8", errors="replace").strip()
+            try:
+                payload = json.loads(response)
+            except json.JSONDecodeError:
+                payload = response
+            if isinstance(payload, dict):
+                payload = payload.get("ErrorCode")
+            if isinstance(payload, str):
+                payload = payload.removeprefix("ERROR!!!").strip()
+                code = next((value for value, name in ERROR_CODES.items()
+                             if payload in (str(value), name)), None)
+            elif type(payload) is int and payload in ERROR_CODES:
+                code = payload
+        except (HTTPException, OSError, AttributeError):
+            pass
+    message = f"HTTP {error.code}"
+    if code is not None:
+        message += f" · Bing {ERROR_CODES[code]} ({code})"
+    kind = BingThrottle if error.code == 429 or code in (4, 5) else BingError
+    return kind(message)
 
 
 def query(key, article=None, *, feeds=False):
@@ -39,14 +78,14 @@ def query(key, article=None, *, feeds=False):
                 raise BingError("响应格式异常")
             return payload["d"]
         except HTTPError as exc:
-            if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                raise BingError(f"HTTP {exc.code}") from None
+            if exc.code not in (500, 502, 503, 504) or attempt == 2:
+                raise classify_http_error(exc) from None
         except (URLError, HTTPException, OSError):
             if attempt == 2:
                 raise BingError("连接失败") from None
         except ValueError:
             raise BingError("无效响应") from None
-        time.sleep(2 ** attempt)
+        time.sleep(URL_QUERY_INTERVAL if article else 2 ** attempt)
 
 
 def timestamp(value):
@@ -114,29 +153,43 @@ def detail(url, data):
     return status, found or "—", crawled or "—", http
 
 
+def tutorial_dates(dates):
+    return {url: stamp for url, stamp in dates.items()
+            if re.fullmatch(r"(?:ai-coding/ai|rust-course/rs|embedded-rust/er|open-source-lab/os)"
+                            r"-(?:00[1-9]|010)/", url.removeprefix(SITE))}
+
+
 def report(dates, key):
     lines = ["## Bing · 全站收录与文章抓取", ""]
     if not key:
         return "\n".join(lines + ["Bing 未配置，未查询。"]), True
     failures = []
-    try:
-        lines.extend([sitemap_stats(query(key, feeds=True)), ""])
-    except BingError as exc:
-        failures.append(f"地图核对失败（{exc}）")
-    try:
-        lines.append(site_stats(query(key)))
-    except BingError as exc:
-        failures.append(f"全站查询失败（{exc}）")
+    throttled = False
+    for label, summarize, feeds in (("地图核对", sitemap_stats, True), ("全站查询", site_stats, False)):
+        try:
+            lines.append(summarize(query(key, feeds=feeds)))
+        except BingError as exc:
+            failures.append(f"{label}失败（{exc}）")
+            if isinstance(exc, BingThrottle):
+                throttled = True
+                break
     lines += ["", "暂无记录表示 API 未提供数据。发现与抓取时间使用 UTC。HTTP 200 和 IsPage 均不能证明页面已收录。",
               "", "|文章|Bing 状态|发现时间|最近抓取|HTTP|", "|---|---|---|---|---|"]
     counts = Counter()
-    for url in sorted(dates):
+    for index, url in enumerate(sorted(dates)):
         code = url.split("/")[-2].upper()
-        try:
-            status, found, crawled, http = detail(url, query(key, url))
-        except BingError as exc:
-            failures.append(f"{code} 查询失败（{exc}）")
-            status, found, crawled, http = "查询失败", "—", "—", "—"
+        status, found, crawled, http = "查询失败", "—", "—", "—"
+        if throttled:
+            status = "未查询（限流）"
+            failures.append(f"{code} 未查询（Bing 已限流，本轮停止）")
+        else:
+            if index:
+                time.sleep(URL_QUERY_INTERVAL)
+            try:
+                status, found, crawled, http = detail(url, query(key, url))
+            except BingError as exc:
+                failures.append(f"{code} 查询失败（{exc}）")
+                throttled = isinstance(exc, BingThrottle)
         counts[status] += 1
         lines.append(f"|[{code}]({url})|{status}|{found}|{crawled}|{http}|")
     lines += ["", " · ".join(f"{label} {n}" for label, n in counts.items()), "",
@@ -149,6 +202,10 @@ if __name__ == "__main__":
     if SITE != "https://www.mcai-labs.com/" or os.getenv("GITHUB_REF") != "refs/heads/main":
         sys.exit("Production main only")
     dates = inventory(os.getenv("EXPECTED_MAP"))
+    if os.getenv("BING_TUTORIALS_ONLY") == "true":
+        dates = tutorial_dates(dates)
+        if len(dates) != 40:
+            sys.exit(f"首批教程清单应有 40 篇，当前有 {len(dates)} 篇")
     summary, failed = report(dates, os.getenv("BING_WEBMASTER_API_KEY"))
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:
         print(summary, file=output)
