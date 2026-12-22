@@ -80,3 +80,9 @@ small{color:var(--gray);font-size:12px}
 .route-track .node{margin:12px 0}
 .route-track .node h4{margin:6px 0 12px;font-size:21px;line-height:1.4}
 @media(max-width:560px){.chapter-lessons{grid-template-columns:1fr}}
+
+.lab-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.lab-index .tile strong{margin-top:4px}
+.lab-replay-link a{text-decoration:underline;text-underline-offset:.18em}
+.bench .lab-result{margin-top:12px}
+@media(max-width:560px){.lab-index{grid-template-columns:1fr}}

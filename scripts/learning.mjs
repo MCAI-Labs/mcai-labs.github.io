@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 export async function testLearning(page, root, fits) {
   const el = selector => page.locator(selector);
@@ -12,23 +13,52 @@ export async function testLearning(page, root, fits) {
   assert(await el('.lesson').count() > 0);
   await go('labs/');
   await el('#os-001 output').waitFor();
+  const questions = el('.lab-index a');
+  assert.equal(await questions.count(), 4);
+  for (const question of await questions.all()) {
+    const target = await question.getAttribute('href');
+    assert.match(await question.textContent(), /？/);
+    await question.click();
+    assert.equal(new URL(page.url()).hash, target);
+    assert.match(await el(target).innerText(), /先试什么[\s\S]*怎么看结果/);
+  }
+  await el('.lab-replay-link a').click();
+  assert.equal(new URL(page.url()).hash, '#er-002');
+  assert.equal(await el('#er-002 a[href$="#dong-shou-fu-xian"]').count(), 1);
+  for (const [name, expected] of [
+    ['experiment.rs', 'use moteframe_display'],
+    ['bus-trace.csv', 'cached_window,8,4,24,12'],
+  ]) {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      el(`#er-002 a[href$="/${name}"][download]`).click(),
+    ]);
+    assert.equal(download.suggestedFilename(), name);
+    assert((await readFile(await download.path(), 'utf8')).includes(expected));
+  }
   assert.match(await text('#ai-001 output'), /已识别 验收标准/);
   await el('textarea').fill('尽量\n尽量');
   assert.match(await text('#ai-001 output'), /模糊措辞.*\n.*重复行/);
   assert.match(await text('#rs-001 output'), /合计 300 KiB/);
+  await el('#buffers').selectOption('1');
+  assert.match(await text('#rs-001 output'), /单帧 153600 B · 150 KiB\n合计 150 KiB/);
+  await el('#buffers').selectOption('2');
   await el('#fw').fill('0');
   assert.match(await text('#rs-001 output'), /整数/);
   await el('#fw').fill('65');
   await el('#fh').fill('8');
   assert.match(await text('#rs-001 output'), /1040 B/);
+  assert.match(await text('#er-001 output'), /暂存 64 B.*整帧 16 次/);
   await el('#batch').fill('30');
   assert.match(await text('#er-001 output'), /整帧 24 次/);
   await el('#batch').fill('8');
   assert.match(await text('#er-001 output'), /暂存 16 B.*整帧 64 次/);
   await el('#play').click();
   await page.waitForFunction(() => document.querySelector('#step').textContent === '64 / 64 次');
-  await el('#topic').fill('screen/+/test');
+  await el('#topic').fill('devices/+/status');
   assert.match(await text('#os-001 output'), /不能包含/);
+  await el('#topic').fill('devices/001/status');
+  assert.match(await text('#os-001 output'), /具体主题名有效/);
   await el('#topic').fill('屏'.repeat(171));
   assert.match(await text('#os-001 output'), /513 B/);
   await el('#topic').fill('screen');

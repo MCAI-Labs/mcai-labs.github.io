@@ -78,7 +78,8 @@
     const tools = document.createElement('div');
     tools.className = 'tools';
     tools.append(done, link);
-    panel.append(output, tools);
+    panel.querySelector('.lab-result').before(output);
+    panel.append(tools);
     panel.oninput = () => { output.textContent = run(); };
     panel.oninput();
   }

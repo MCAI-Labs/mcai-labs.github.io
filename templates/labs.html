@@ -1,32 +1,53 @@
 <p class="crumb" id="engine" role="status">正在加载 Rust 实验…</p>
 <noscript>请启用 JavaScript 和 WebAssembly 运行实验。</noscript>
-<div class="tools">{% for id in ["ai-001","rs-001","er-001","os-001"] %}<a href="#{{ id }}">{{ id | upper }}</a>{% endfor %}</div>
-<section class="bench" id="ai-001">
-<small>AI-001　/　任务说明</small><h2>AGENTS.md 自检</h2>
+<div class="lab-index" role="navigation" aria-label="选择实验问题">
+  <a class="tile" href="#ai-001"><small>AI-001</small><strong>给 AI 的项目约定还缺哪一条？</strong></a>
+  <a class="tile" href="#rs-001"><small>RS-001</small><strong>一帧图像要占多少内存？</strong></a>
+  <a class="tile" href="#er-001"><small>ER-001</small><strong>省下 48 B 暂存，要多写几次屏？</strong></a>
+  <a class="tile" href="#os-001"><small>OS-001</small><strong>哪些 MQTT 发布主题名会被拒绝？</strong></a>
+</div>
+<p class="lab-replay-link"><a href="#er-002">ER-002 · 下载并复跑显示驱动实验 ↓</a></p>
+<section class="bench" id="ai-001" aria-labelledby="ai-001-title">
+<small>AI-001　/　任务说明</small><h2 id="ai-001-title">AGENTS.md 自检</h2>
+<p><strong>先试什么</strong>　把示例替换成「尽量写好」，观察下面的检查项。</p>
 <label>粘贴项目约定<textarea rows="5" maxlength="30000" spellcheck="false">仅修改 src/ 下的模块。
 运行 cargo test，验收标准是所有测试通过。</textarea></label>
-<p>按关键词和重复行检查，未命中时请结合项目复核。</p>
+<p class="lab-result"><strong>怎么看结果</strong>　「尽量」会触发模糊措辞提示。「待核对」表示关键词未命中，回到原文确认有没有交代范围、验证命令、修改边界和验收标准。</p>
 </section>
-<section class="bench" id="rs-001">
-<small>RS-001　/　内存预算</small><h2>帧缓冲计算器</h2>
+<section class="bench" id="rs-001" aria-labelledby="rs-001-title">
+<small>RS-001　/　内存预算</small><h2 id="rs-001-title">帧缓冲计算器</h2>
+<p><strong>先试什么</strong>　保留 320 × 240、RGB565，把「双缓冲」改成「单缓冲」。</p>
 <div class="fields">
 <label>宽度 · px<input id="fw" type="number" min="1" max="16384" value="320"></label>
 <label>高度 · px<input id="fh" type="number" min="1" max="16384" value="240"></label>
 <label>像素格式<select id="format"><option value="2">RGB565</option><option value="3">RGB888</option><option value="4">RGBA8888</option></select></label>
 <label>缓冲数量<select id="buffers"><option value="2">双缓冲</option><option value="1">单缓冲</option></select></label>
-</div><p>按紧密排列计算，不计行对齐和驱动开销。</p>
+</div>
+<p class="lab-result"><strong>怎么看结果</strong>　单帧仍是 150 KiB，合计从 300 KiB 降到 150 KiB。这里按像素紧密排列计算，行对齐和驱动开销需另外估算。</p>
 </section>
-<section class="bench" id="er-001">
-<small>ER-001　/　分批传输</small><h2>智慧屏刷屏模拟器</h2>
+<section class="bench" id="er-001" aria-labelledby="er-001-title">
+<small>ER-001　/　分批传输</small><h2 id="er-001-title">智慧屏刷屏模拟器</h2>
+<p><strong>先试什么</strong>　把每批像素数从 32 改到 8，然后点「逐批写入」。</p>
 <label>每批像素数 · 1 至 64<input id="batch" type="range" min="1" max="64" value="32"></label>
 <canvas width="768" height="96" aria-label="64 × 8 像素写入模拟"></canvas>
 <button id="play">逐批写入</button> <span id="step"></span>
-<p>每行单独分批，橙蓝交替表示不同批次。动画只显示写入顺序，不代表实机耗时。</p>
+<p class="lab-result"><strong>怎么看结果</strong>　暂存从 64 B 降到 16 B，整帧写入从 16 次增到 64 次。橙蓝交替表示不同批次，动画演示的是写入顺序。</p>
 </section>
-<section class="bench" id="os-001">
-<small>OS-001　/　协议边界</small><h2>MQTT Topic 校验器</h2>
+<section class="bench" id="os-001" aria-labelledby="os-001-title">
+<small>OS-001　/　协议边界</small><h2 id="os-001-title">MQTT Topic 校验器</h2>
+<p><strong>先试什么</strong>　把主题名换成 <code>devices/+/status</code>，再把 <code>+</code> 改成 <code>001</code>。</p>
 <label>发布主题名<input id="topic" maxlength="2048" spellcheck="false" value="devices/screen/001/status"></label>
-<p>采用本课 MoteMQ 版本的 512 字节限制。这里仅校验具体主题名，不解析主题别名或订阅过滤器。</p>
+<p class="lab-result"><strong>怎么看结果</strong>　左边是 UTF-8 字节数，右边是校验结论。<code>+</code> 是订阅过滤器的通配符，发布主题名里会被拒绝。长度上限采用本课 MoteMQ 版本的 512 字节。</p>
+</section>
+<section class="bench" id="er-002" aria-labelledby="er-002-title">
+<small>ER-002　/　局部刷新</small><h2 id="er-002-title">下载并复跑</h2>
+<p>想看看四次更新怎样少发四条指令？在有 Rust 和 Cargo 的电脑上，按教程用指定版本的 MoteFrame 运行记录器。也可以直接下载 CSV 对照结果。</p>
+<div class="tools">
+  <a href="/embedded-rust/er-002/#dong-shou-fu-xian">查看复跑步骤 →</a>
+  <a href="/embedded-rust/er-002/experiment.rs" download>下载 Rust 记录器</a>
+  <a href="/embedded-rust/er-002/bus-trace.csv" download>下载原始 CSV</a>
+</div>
+<p>两组应分别记录 12 条和 8 条命令，像素数据都是 12 B，逐字节一致。</p>
 </section>
 <a class="crumb" href="https://github.com/MCAI-Labs/mcai-labs.github.io/blob/main/labs/lib.rs">查看四个实验的 Rust 源码 ↗</a>
-<script defer src="/labs.js?v=7"></script>
+<script defer src="/labs.js?v=8"></script>
