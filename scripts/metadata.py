@@ -63,7 +63,12 @@ def build():
             else:
                 course = pages[path.parent.parent / "index.html"].meta
                 label = course["og:title"].removesuffix(" | 沐宸AI")
-                trail.append((label, course["og:url"]))
+                if path.relative_to(ROOT).parts[0] == "ai-news":
+                    label = "AI 快讯"
+                    trail.append((label, base + "ai-news/"))
+                    trail.append((path.parent.parent.name, course["og:url"]))
+                else:
+                    trail.append((label, course["og:url"]))
             article = {"@type": "Article", "@id": url + "#article", "url": url,
                        "mainEntityOfPage": {"@id": doc["@id"]}, "articleSection": label,
                        "headline": meta["citation_title"], "description": meta["description"],

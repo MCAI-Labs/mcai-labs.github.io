@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="narrow news-archive">
+<div class="crumb"><a href="/">首页</a>{% if section.extra.issue_date %} / <a href="/ai-news/">AI 快讯</a>{% endif %}</div>
+<h1>{{ section.title }}</h1>
+{% if section.extra.issue_date %}
+<div class="intro">{{ section.content | safe }}</div>
+{% set days = [section.relative_path] %}
+{% else %}
+{% set days = section.subsections | sort | reverse %}
+{% endif %}
+{% for day_path in days %}
+  {% set issue = get_section(path=day_path) %}
+  <section class="news-day" aria-label="{{ issue.extra.issue_date }}">
+    {% if not section.extra.issue_date %}
+    <h2><a href="{{ issue.path | safe }}"><time datetime="{{ issue.extra.issue_date }}">{{ issue.extra.issue_date }}</time></a></h2>
+    {% endif %}
+    <ul class="news-editions">
+      {% for edition in issue.pages %}
+      <li>
+        {% if not section.extra.issue_date %}
+        {% for anchor in edition.extra.archive_anchors | default(value=[]) %}<span id="{{ anchor }}"></span>{% endfor %}
+        {% endif %}
+        <a class="entry" href="{{ edition.path | safe }}"><small>{{ edition.extra.edition_label }}</small><strong>{{ edition.title | split(pat="｜") | last }}</strong></a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+</div>
+{% endblock body %}

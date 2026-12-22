@@ -2,6 +2,7 @@
 import json
 import re
 from metadata import Metadata, encode
+from reading import TRACKS
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
@@ -13,6 +14,9 @@ site = site_url()
 pages = {}
 links = []
 letter = "/open-source-lab/os-000/"
+
+def is_lesson(path):
+    return path.count("/") == 3 and path.split("/")[1] in TRACKS and path != letter
 
 class Page(HTMLParser):
     def __init__(self, url):
@@ -43,7 +47,7 @@ for file in root.rglob("index.html"):
     if path == letter:
         assert "English summary" in html and "FAQ" in html and "戒指" not in html
         assert 'href="/ai-coding/ai-001/"' in html and html.count("<img ") >= 7
-    elif path.count("/") == 3:
+    elif is_lesson(path):
         assert "English summary" in html and "<table" in html and "<summary" in html and "FAQ" in html, path
 for url, path, anchor in links:
     assert path in pages or (root / path.lstrip("/")).is_file(), (url, path)
@@ -99,7 +103,7 @@ for path in pages:
         assert article["headline"] == m["citation_title"] and article["datePublished"] == "2026-12-18"
         assert article["author"]["@id"] == nodes["Person"]["@id"] and article["image"] == m["og:image"]
         assert "cite" in pages[path] and "isBasedOn" not in article
-    elif path.count("/") == 3:
+    elif is_lesson(path):
         articles += 1
         article = nodes["Article"]
         repo = path.split("/")[1]
@@ -110,10 +114,15 @@ for path in pages:
         assert article["isBasedOn"] == data.snapshot and data.snapshot in index
         assert data.snapshot.startswith(f"https://github.com/MCAI-Labs/{repo}/tree/{sha}/")
         assert "cite" in pages[path] and article["license"] in html
+    elif path.startswith("/ai-news/") and m.get("og:type") == "article":
+        article = nodes["Article"]
+        assert len(crumbs) == 4 and crumbs[1]["item"] == site + "ai-news/"
+        assert article["articleSection"] == "AI 快讯"
+        assert article["datePublished"] == path.split("/")[2]
 print(f"Verified {len(pages)} JSON-LD graphs, {articles} pinned articles, social previews and llms.txt.")
 
 from reading import lesson_order
-lessons = sorted((p for p in pages if p.count("/") == 3 and p != letter), key=lambda p: lesson_order(Path(p) / "index.html"))
+lessons = sorted((p for p in pages if is_lesson(p)), key=lambda p: lesson_order(Path(p) / "index.html"))
 docs = json.loads((root / "search.json").read_text())
 assert len(docs) == len(pages) and {d["path"] for d in docs} == set(pages)
 assert all(d["title"] and d["text"] for d in docs)

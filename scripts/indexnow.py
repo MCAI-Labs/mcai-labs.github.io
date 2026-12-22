@@ -46,6 +46,12 @@ def articles(root):
             result[url] = fingerprint(html)
     if not result:
         raise ValueError("Empty article list")
+    for page in sorted((root / "ai-news").glob("*/*/index.html")):
+        url = BASE + page.parent.relative_to(root).as_posix() + "/"
+        html = page.read_text()
+        if f'<link rel="canonical" href="{url}">' not in html:
+            raise ValueError(f"Unexpected canonical for {url}")
+        result[url] = fingerprint(html)
     story = root / "story/index.html"
     if story.is_file():
         url = BASE + "story/"
