@@ -1,6 +1,6 @@
 +++
 title = "2026 年 12 月 22 日 · AI 快讯"
-description = "沐宸AI 2026 年 12 月 22 日的早报、午报和晚报，以及 EIM1 热点详解。"
+description = "沐宸AI 在 2026 年 12 月 22 日发布的 AI 快讯，按期提供独立文章和资讯出处。"
 sort_by = "weight"
 template = "news-archive.html"
 page_template = "news-edition.html"
