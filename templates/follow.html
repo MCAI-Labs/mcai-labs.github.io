@@ -1,17 +1,35 @@
-<section class="bench follow" id="wechat" aria-labelledby="follow-title">
+<section class="wrap bench follow{% if section and section.path == "/" %} follow-home{% endif %}" id="follow" aria-labelledby="follow-title">
   <h2 id="follow-title">关注沐宸AI</h2>
   <div class="follow-platforms">
-    <div class="follow-platform">
-      <h3>微信公众号</h3>
-      <p>扫码或在微信搜索「沐宸AI」，阅读 AI 快讯、技术教程和皮哥的研发手记。</p>
-      <a class="follow-qr-link" href="/images/wechat-follow-card.png" aria-label="查看沐宸AI微信公众号二维码大图">
-        <img src="/images/wechat-follow-card.png" width="1710" height="624" loading="lazy" alt="沐宸AI微信公众号二维码和微信搜索名称">
+    <section class="follow-platform" id="wechat" aria-labelledby="follow-wechat-title">
+      <div>
+        <h3 id="follow-wechat-title">微信公众号</h3>
+        <p>用微信扫码或搜索「沐宸AI」，阅读 AI 快讯、技术教程和皮哥的研发手记。</p>
+        <a class="follow-action" href="/images/wechat-follow-card.png">查看公众号推广图 →</a>
+      </div>
+      <a class="follow-qr-link" href="/images/wechat-follow-qr.png" aria-label="查看公众号二维码大图">
+        <img src="/images/wechat-follow-qr.png" width="144" height="144" loading="lazy" alt="沐宸AI微信公众号二维码">
       </a>
-    </div>
-    <div class="follow-platform">
-      <h3>今日头条</h3>
-      <p>关注「沐宸AI」，看 AI 快讯和开源实测长文。</p>
-      <a class="follow-action" href="{{ config.extra.toutiao_profile_url }}">打开今日头条主页 ↗</a>
-    </div>
+    </section>
+    <section class="follow-platform" id="toutiao" aria-labelledby="follow-toutiao-title">
+      <div>
+        <h3 id="follow-toutiao-title">今日头条</h3>
+        <p>关注「沐宸AI」，看 AI 快讯和开源实测长文。</p>
+        <a class="follow-action" href="{{ config.extra.toutiao_profile_url }}">打开今日头条主页 ↗</a>
+      </div>
+      <a class="follow-qr-link" href="/images/toutiao-follow-qr.png" aria-label="查看今日头条二维码大图">
+        <img src="/images/toutiao-follow-qr.png" width="144" height="144" loading="lazy" alt="沐宸AI头条号主页二维码">
+      </a>
+    </section>
+    <section class="follow-platform" id="whatsapp" aria-labelledby="follow-whatsapp-title">
+      <div>
+        <h3 id="follow-whatsapp-title">WhatsApp 社群</h3>
+        <p>加入「沐宸AI · MCAI Labs」，交流 AI 编程、Rust、智慧屏和开源项目。</p>
+        <a class="follow-action" href="{{ config.extra.whatsapp_community_url }}">在 WhatsApp 中加入 ↗</a>
+      </div>
+      <a class="follow-qr-link" href="/images/whatsapp-community-qr.png" aria-label="查看 WhatsApp 社群二维码大图">
+        <img src="/images/whatsapp-community-qr.png" width="144" height="144" loading="lazy" alt="扫码加入沐宸AI WhatsApp 社群">
+      </a>
+    </section>
   </div>
 </section>

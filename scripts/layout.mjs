@@ -31,19 +31,30 @@ try {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
     };
     const checkFollow = async () => {
-      const panel = page.getByRole('region', {name: '关注沐宸AI'});
-      const qr = panel.locator('img');
+      const panel = page.getByRole('region', {name: '关注沐宸AI', exact: true});
       assert.equal(await panel.count(), 1);
-      assert.equal(await qr.getAttribute('src'), '/images/wechat-follow-card.png');
-      assert(await qr.evaluate(img => img.naturalWidth > 0 && img.getBoundingClientRect().width > 0));
+      assert.equal(await panel.locator('img').count(), 3);
+      for (const [channel, file] of [
+        ['wechat', 'wechat-follow-qr.png'],
+        ['toutiao', 'toutiao-follow-qr.png'],
+        ['whatsapp', 'whatsapp-community-qr.png'],
+      ]) {
+        const qr = panel.locator('section#' + channel + ' img');
+        assert.equal(await qr.getAttribute('src'), '/images/' + file);
+        assert(await qr.evaluate(img => img.naturalWidth > 0 && img.getBoundingClientRect().width >= 140));
+      }
       assert.equal(await panel.getByRole('link', {name: '打开今日头条主页 ↗'}).getAttribute('href'),
         'https://www.toutiao.com/c/user/3993834049/');
+      assert.match(await panel.getByRole('link', {name: '在 WhatsApp 中加入 ↗'}).getAttribute('href'),
+        /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/);
+      assert.equal(await panel.getByRole('link', {name: '查看公众号推广图 →'}).getAttribute('href'),
+        '/images/wechat-follow-card.png');
     };
     await page.goto(root);
     await fits();
     await checkFollow();
-    await page.locator('.hero a[href="#wechat"]').click();
-    assert(page.url().endsWith('#wechat'));
+    await page.locator('.hero a[href="#follow"]').click();
+    assert(page.url().endsWith('#follow'));
     assert.equal(await page.locator('.card').count(), 4);
     assert(await page.locator('.brand img').evaluate(img => img.naturalWidth > 0));
     const favicon = new URL(await page.locator('link[rel="icon"]').getAttribute('href'), root).href;
@@ -57,24 +68,13 @@ try {
       .filter(link => matchMedia(link.media).matches && link.fetchPriority === 'high').map(link => link.href));
     assert.equal(preload.length,1);
     assert(art.includes(preload[0]));
-    const community = '/about/#whatsapp';
-    await page.locator('.hero a[href="' + community + '"]').click();
-    await page.waitForURL(new URL(community, root).href);
+    const invite = await page.locator('#whatsapp .follow-action').getAttribute('href');
+    await page.locator('.hero a[href="#whatsapp"]').click();
+    await page.waitForURL(root + '#whatsapp');
+    await page.goto(root + 'about/#whatsapp');
     await fits();
     await checkFollow();
-    const invite = await page.locator('#whatsapp a').getAttribute('href');
-    assert.match(invite, /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/);
-    const aboutQr = page.locator('#whatsapp img');
-    assert(await aboutQr.evaluate(img => img.naturalWidth > 0));
-    const qrSource = await aboutQr.getAttribute('src');
-    const checkArticleInvite = async () => {
-      const card = page.locator('main .whatsapp-invite');
-      assert.equal(await card.count(), 1);
-      assert.equal(await card.locator('a').getAttribute('href'), invite);
-      const qr = card.locator('img');
-      assert.equal(await qr.getAttribute('src'), qrSource);
-      assert(await qr.evaluate(img => img.naturalWidth > 0 && img.getBoundingClientRect().width >= 144));
-    };
+    assert.equal(await page.locator('#whatsapp .follow-action').getAttribute('href'), invite);
     await page.goto(root);
     await page.getByRole('button', {name:'搜索教程'}).click();
     const field = page.getByRole('searchbox');
@@ -90,7 +90,6 @@ try {
     for (const link of ['open-source-lab/os-001/', 'ai-coding/ai-001/', 'rust-course/rs-001/', 'embedded-rust/er-001/']) {
       if (page.url() !== root + link) await page.goto(root + link);
       await fits();
-      await checkArticleInvite();
       await checkFollow();
       if (link === 'ai-coding/ai-001/') {
         assert.equal(await page.locator('article img[alt]').count(), 4);
@@ -175,15 +174,16 @@ try {
     }
     await page.goto(root + 'story/');
     await fits();
-    await checkArticleInvite();
     await checkFollow();
     await page.goto(root + 'open-source-lab/os-000/');
     await fits();
-    await checkArticleInvite();
     await checkFollow();
     assert.equal(await page.locator('article img[alt]').count(), 4);
     assert(await page.locator('article a[href="/story/"]').count());
     assert((await page.locator('article').innerText()).includes('WearBase'));
+    await page.goto(root + 'ai-news/2026-12-22/morning/');
+    await fits();
+    await checkFollow();
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), page.url());
     assert(await page.locator('article a[href="/ai-coding/ai-001/"]').count());
     await testLearning(page,root,fits);
