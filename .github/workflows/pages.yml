@@ -38,12 +38,16 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Build and verify
         if: steps.sync.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
         run: |
           rustup target add wasm32-unknown-unknown
           bash scripts/build.sh
           bash scripts/preview-domain.sh
       - name: Check desktop and mobile layout in Chrome
         if: steps.sync.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
         run: |
           npm ci --ignore-scripts --no-fund --no-audit
           npm test
@@ -86,6 +90,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Check public Pages website in Chrome
+        env:
+          CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_WEB_ANALYTICS_TOKEN }}
         run: |
           npm ci --ignore-scripts --no-fund --no-audit
           curl -fsSL --retry 5 --retry-all-errors --max-time 15 "$(python3 scripts/site_url.py)rss.xml" -o "$RUNNER_TEMP/rss.xml"

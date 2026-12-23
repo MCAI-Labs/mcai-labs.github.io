@@ -4,10 +4,14 @@
 {% set tracks = ["ai-coding","rust-course","embedded-rust","open-source-lab"] %}
 {% set title = "沐宸AI · 皮哥的开源实验室 | AI 编程、Rust 与嵌入式教程" %}
 {% set desc = config.description %}
+{% set analytics_token = "" %}
+{% if config.mode == "build" and config.base_url == "https://www.mcai-labs.com" %}
+{% set analytics_token = get_env(name="CLOUDFLARE_WEB_ANALYTICS_TOKEN", default="") | trim %}
+{% endif %}
 {% if page %}{% if page.extra.code %}{% set title = page.extra.code ~ " · " ~ page.title ~ " | 沐宸AI" %}{% else %}{% set title = page.title ~ " | 沐宸AI" %}{% endif %}{% set desc = page.description %}{% elif section and section.path != "/" %}{% set title = section.title ~ " | 沐宸AI" %}{% set desc = section.description %}{% endif %}
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'{% if section and section.path == "/labs/" %} 'wasm-unsafe-eval'{% endif %}; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'{% if section and section.path == "/labs/" %} 'wasm-unsafe-eval'{% endif %}{% if analytics_token %} https://static.cloudflareinsights.com/beacon.min.js; connect-src 'self' https://cloudflareinsights.com{% endif %}; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
 {% if not page and not section %}{% set title = "404 · 没找到这一页 | 沐宸AI" %}<meta name="robots" content="noindex">{% endif %}
 <title>{{ title }}</title><meta name="description" content="{{ desc }}">
 {% if section and section.path == "/" %}
@@ -59,4 +63,7 @@
 {% endif %}
 </main>
 <p id="storage-warning" hidden>浏览器未允许保存，学习记录可能在离开页面后丢失。</p><footer><div class="wrap"><strong>沐宸AI · MCAI Labs</strong><a href="/about/#wechat">公众号 · 沐宸AI</a><a href="{{ config.extra.douyin_profile_url }}">抖音 ↗</a><a class="rss" href="/rss.xml">RSS 订阅</a><a href="/glossary/">技术术语</a><a href="/faq/">常见问题</a><a href="/story/">品牌故事</a><a href="/about/">关于沐宸AI</a><a href="https://github.com/MCAI-Labs/mcai-labs.github.io">网站源码 ↗</a><a href="https://github.com/MCAI-Labs/.github/issues">提问 ↗</a><a href="https://creativecommons.org/licenses/by/4.0/">教程 CC BY 4.0</a></div></footer>
+{% if analytics_token %}
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;:{{ analytics_token | json_encode | escape }}}"></script>
+{% endif %}
 </body></html>

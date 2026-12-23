@@ -10,6 +10,8 @@ import { execFileSync } from 'node:child_process';
 const root = execFileSync('python3', ['scripts/site_url.py'], {encoding:'utf8'}).trim();
 const live = process.argv.includes('--live');
 const dir = resolve('public');
+const analyticsToken = process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim();
+const beaconUrl = 'https://static.cloudflareinsights.com/beacon.min.js';
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   for (const width of [360, 390, 1440]) {
@@ -23,12 +25,28 @@ try {
       if (url.origin !== new URL(root).origin || !path.startsWith(dir + sep)) return route.abort();
       await route.fulfill({ path });
     });
+    // Keep automated visits out of the real audience totals.
+    await page.route(beaconUrl, route => route.fulfill({
+      contentType: 'application/javascript',
+      headers: { 'access-control-allow-origin': '*' },
+      body: '',
+    }));
     page.setDefaultTimeout(live ? 15000 : 6000);
     await page.context().grantPermissions(['clipboard-read','clipboard-write'], {origin: root});
     const fits = async () => {
       await page.waitForLoadState('networkidle');
       await page.locator('img').evaluateAll(images => Promise.all(images.map(img => { img.loading = 'eager'; return img.decode(); })));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
+      const beacon = page.locator(`script[src="${beaconUrl}"]`);
+      assert.equal(await beacon.count(), analyticsToken ? 1 : 0, page.url());
+      if (analyticsToken) {
+        assert.equal(await beacon.getAttribute('type'), 'module');
+        const settings = JSON.parse(await beacon.getAttribute('data-cf-beacon'));
+        assert(settings.token === analyticsToken, 'Unexpected Web Analytics site on ' + page.url());
+        const policy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+        assert.match(policy, /script-src [^;]*https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js/);
+        assert.match(policy, /connect-src [^;]*https:\/\/cloudflareinsights\.com/);
+      }
     };
     const checkFollow = async () => {
       const panel = page.getByRole('region', {name: '关注沐宸AI', exact: true});
