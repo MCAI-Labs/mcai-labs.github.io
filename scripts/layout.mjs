@@ -36,15 +36,18 @@ try {
       assert.equal(await panel.locator('img').count(), 3);
       for (const [channel, file] of [
         ['wechat', 'wechat-follow-qr.png'],
-        ['toutiao', 'toutiao-follow-qr.png'],
+        ['douyin', 'douyin-follow-qr.png'],
         ['whatsapp', 'whatsapp-community-qr.png'],
       ]) {
         const qr = panel.locator('section#' + channel + ' img');
         assert.equal(await qr.getAttribute('src'), '/images/' + file);
         assert(await qr.evaluate(img => img.naturalWidth > 0 && img.getBoundingClientRect().width >= 140));
       }
-      assert.equal(await panel.getByRole('link', {name: '打开今日头条主页 ↗'}).getAttribute('href'),
-        'https://www.toutiao.com/c/user/3993834049/');
+      const douyin = 'https://www.douyin.com/user/MS4wLjABAAAAScAuXnPZKDE1BiEzBbExxdL9eQTYko4tfN2VIcTGJOI';
+      assert.equal(await panel.getByRole('link', {name: '打开抖音主页 ↗'}).getAttribute('href'), douyin);
+      assert.equal(await page.getByRole('contentinfo').getByRole('link', {name: '抖音 ↗'}).getAttribute('href'), douyin);
+      assert.equal(await panel.getByRole('link', {name: '查看抖音二维码大图'}).getAttribute('href'),
+        '/images/douyin-follow-qr.png');
       assert.match(await panel.getByRole('link', {name: '在 WhatsApp 中加入 ↗'}).getAttribute('href'),
         /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/);
       assert.equal(await panel.getByRole('link', {name: '查看公众号推广图 →'}).getAttribute('href'),

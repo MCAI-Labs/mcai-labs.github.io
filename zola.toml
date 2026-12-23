@@ -6,5 +6,5 @@ generate_sitemap = true
 minify_html = false
 
 [extra]
-toutiao_profile_url = "https://www.toutiao.com/c/user/3993834049/"
+douyin_profile_url = "https://www.douyin.com/user/MS4wLjABAAAAScAuXnPZKDE1BiEzBbExxdL9eQTYko4tfN2VIcTGJOI"
 whatsapp_community_url = "https://chat.whatsapp.com/KNo0UgFOc2E3FsN9DcuwkG"
