@@ -2,6 +2,7 @@
 import json
 import re
 from metadata import Metadata, encode
+from news_channels import CHANNELS, EDITION_PATH, channel_html, edition_path
 from reading import TRACKS
 from html.parser import HTMLParser
 from pathlib import Path
@@ -12,6 +13,7 @@ root = Path("public")
 from site_url import site_url
 site = site_url()
 pages = {}
+channel_pages = set()
 links = []
 letter = "/open-source-lab/os-000/"
 
@@ -42,6 +44,13 @@ for file in root.rglob("index.html"):
     page = Page(urljoin(site, path))
     html = file.read_text()
     page.feed(html)
+    original = edition_path(path)
+    if original:
+        assert page.canonical == urljoin(site, original), (path, page.canonical)
+        assert Metadata(html).meta["robots"] == "noindex, follow", path
+        assert html == channel_html((root / original.strip("/") / "index.html").read_text()), path
+        channel_pages.add(path)
+        continue
     assert page.canonical == page.url, (page.url, page.canonical)
     pages[path] = page.ids
     if path == letter:
@@ -50,12 +59,14 @@ for file in root.rglob("index.html"):
     elif is_lesson(path):
         assert "English summary" in html and "<table" in html and "<summary" in html and "FAQ" in html, path
 for url, path, anchor in links:
-    assert path in pages or (root / path.lstrip("/")).is_file(), (url, path)
+    assert path in pages or path in channel_pages or (root / path.lstrip("/")).is_file(), (url, path)
     if anchor and path in pages:
         assert anchor in pages[path], (url, path, anchor)
 urls = {e.text for e in ET.parse(root / "sitemap.xml").iter() if e.tag.endswith("}loc")}
 assert len(pages) >= 14
 assert all(urljoin(site, path) in urls for path in pages)
+assert channel_pages == {path + channel + "/" for path in pages
+                         if EDITION_PATH.fullmatch(path) for channel in CHANNELS}
 print(f"Verified {len(pages)} pages, {len(links)} internal links and sitemap.")
 
 # Keep the public discovery files, visible content and citations consistent.
@@ -63,6 +74,7 @@ print(f"Verified {len(pages)} pages, {len(links)} internal links and sitemap.")
 index = (root / "llms.txt").read_text()
 revisions = dict(line.split() for line in (root / "revisions.txt").read_text().splitlines())
 assert urls == {urljoin(site, path) for path in pages}
+assert all(f"]({urljoin(site, path)})" not in index for path in channel_pages)
 assert "Sitemap: " + site + "sitemap.xml" in (root / "robots.txt").read_text()
 assert Metadata((root / "404.html").read_text()).meta["robots"] == "noindex"
 assert "</script>" not in encode([{"headline": "</script>"}])

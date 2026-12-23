@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from reading import build_reading
 from learning import compile_learning
+from news_channels import build_channels, edition_path
 
 ROOT = Path("public")
 
@@ -31,7 +32,8 @@ def encode(graph):
 
 
 def build():
-    pages = {p: Metadata(p.read_text()) for p in sorted(ROOT.rglob("index.html"))}
+    pages = {p: Metadata(p.read_text()) for p in sorted(ROOT.rglob("index.html"))
+             if not edition_path("/" + p.parent.relative_to(ROOT).as_posix() + "/")}
     compile_learning(ROOT, pages)
     navigation = build_reading(ROOT, pages)
     home = pages[ROOT / "index.html"].meta
@@ -108,6 +110,7 @@ def build():
              f"[网站首页]({base}) · [作者与署名]({base}about/) · [教程版本]({base}revisions.txt)",
              "", "## 实验教程", "", *lessons, "", "## 栏目与专题", "", *sections, ""]
     (ROOT / "llms.txt").write_text("\n".join(lines))
+    build_channels(ROOT, pages)
 
 
 if __name__ == "__main__":
