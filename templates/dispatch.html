@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+{% set banner = resize_image(path=page.extra.cover, width=1128, op="fit_width", format="webp", quality=88) %}
+{% set mobile = resize_image(path=page.extra.cover, width=720, op="fit_width", format="webp", quality=85) %}
+<div class="narrow">
+<div class="crumb" role="navigation" aria-label="面包屑"><a href="/">首页</a> / <a href="/story/">一个爸爸，和一个小问号</a> / <span aria-current="page">皮哥来信</span></div>
+<h1 style="font-size:clamp(1.25rem,6.6vw,2.5rem);text-wrap:balance">{% for clause in page.title | split(pat="，") %}<span style="display:inline-block;max-width:100%">{{ clause }}{% if not loop.last %}，{% endif %}</span>{% endfor %}</h1>
+<p class="intro" style="margin-bottom:18px"><a href="/about/">皮哥</a> · <time datetime="{{ page.date }}">{{ page.date }}</time></p>
+<img src="{{ banner.url | safe }}" srcset="{{ mobile.url | safe }} 720w, {{ banner.url | safe }} 1128w" sizes="(max-width:910px) 90vw, 820px" width="{{ banner.width }}" height="{{ banner.height }}" style="width:100%;height:auto;border-radius:16px" fetchpriority="high" alt="{{ page.extra.cover_alt }}">
+<article style="text-wrap:pretty">{{ page.content | safe }}</article>
+<aside class="bench" aria-label="信里提到的文章">
+  <strong>信里提到的文章</strong>
+  <p><a class="crumb" href="/story/">第一封信 · 一个爸爸，和一个小问号</a></p>
+  <a class="crumb" href="/ai-news/2026-12-22/morning/">12 月 22 日的第一期早报</a> · <a class="crumb" href="/ai-news/2026-12-27/evening/">12 月 27 日迟到的晚报</a>
+</aside>
+</div>
+{% endblock body %}

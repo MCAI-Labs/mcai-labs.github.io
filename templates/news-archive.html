@@ -7,6 +7,7 @@
 <div class="intro">{{ section.content | safe }}</div>
 {% set days = [section.relative_path] %}
 {% else %}
+<p class="intro"><a href="/story/ai-wechat-review/">皮哥来信 · 第一期早报发出那天，191 人读了公众号，有几人读了早报？ →</a></p>
 {% set days = section.subsections | sort | reverse %}
 {% endif %}
 {% for day_path in days %}
