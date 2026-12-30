@@ -93,6 +93,14 @@ Pages 发布时的地图提交与逐页检查维持原有范围。手动补交�
 
 同一份运行摘要中，[GetCrawlStats](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.getcrawlstats?view=bing-webmaster-dotnet) 提供最近一期全站索引量，范围包含首页和栏目等非文章页面。[GetUrlInfo](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.geturlinfo?view=bing-webmaster-dotnet) 逐篇读取发现时间、最近抓取时间和 HTTP 状态。抓取成功不能证明单页已收录，准确结论以 [Bing URL Inspection](https://www.bing.com/webmasters/urlinspection) 为准。空数据、未配置与查询错误分别标记。两个步骤各自写入摘要，查询失败会使运行失败。监控不会发起索引请求。
 
+### 搜索效果统计
+
+独立工作流 `search-performance.yml` 按北京时间每日 11:23 或手动运行，先测试，再分开查询两家平台。Google 通过下方已授权的可复用工作流执行，只允许读取 Search Analytics。专用参数 `read_performance` 默认关闭，启用时只读统计，跳过站点验证、地图提交和逐页检查。Bing 只查询全站流量和热门词。该工作流不触发 Pages，也不写入官网。
+
+Google 按太平洋时间统计七天已定稿的网页搜索，全站汇总与关键词独立查询。Bing 以接口的日期汇总最近七日，另列按周更新的热门词及平均展示位置。缺少日期、匿名查询和未提供的全站排名均不以零代替。两家各保留返回结果中按展示量排序的前 100 个词。
+
+运行日志不打印统计内容。仅上传使用 `.github/search-recipient.pem` 公共证书加密的 CMS 文件，保留七天。私钥由接收端离线管理，不提交至仓库。轮换时应先验证新证书收发，保留旧私钥直至旧报告处理完毕。离线测试依赖 Python 3.11 及以上和 OpenSSL 3。
+
 ### Google 无私钥授权
 
 使用独立 Google Cloud 项目，启用 Search Console API、Site Verification API、IAM、IAM Credentials 和 Security Token Service。专用服务账号仅验证 `https://www.mcai-labs.com/` 网址前缀的所有权，不验证根域名，不改 DNS。
