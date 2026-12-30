@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+{% set piece = page %}
+<div class="wrap maker-guide">
+  <a href="/makers/" class="maker-up">← AI 造物实验室</a>
+  <div class="maker-guide-intro">
+    <div>
+      <h1>{{ piece.extra.name }}<br><span>{{ piece.extra.task }}</span></h1>
+      {% include "maker-actions.html" %}
+      <p>源码包内含离线游戏、分步提示词、完整教程和测试脚本。</p>
+    </div>
+    <img src="{{ piece.path | safe }}scene.svg" alt="{{ piece.extra.scene_alt }}" width="400" height="324">
+  </div>
+  <div class="maker-reading">
+    <aside aria-label="本篇目录"><strong>动手指南</strong>
+      {% for item in page.toc %}<a href="#{{ item.id | safe }}">{{ item.title }}</a>{% endfor %}
+    </aside>
+    <article class="maker-copy">{{ page.content | safe }}
+      <div class="maker-again"><a href="{{ piece.path | safe }}game.html" data-play="{{ piece.extra.name }}">再玩一局 ↗</a><a href="/makers/">返回造物实验室 ↑</a></div>
+    </article>
+  </div>
+</div>
+{% include "maker-play.html" %}
+{% endblock body %}

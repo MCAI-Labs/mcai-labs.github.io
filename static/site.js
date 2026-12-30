@@ -67,7 +67,8 @@ search.onclick = e => { if (e.target === search || e.target.closest('#hits a')) 
 
 for (const pre of document.querySelectorAll('article pre')) {
   const copy = document.createElement('button');
-  copy.textContent = '复制代码';
+  const label = pre.querySelector('code[data-lang="text"]') && pre.closest('.maker-copy') ? '复制提示词' : '复制代码';
+  copy.textContent = label;
   copy.setAttribute('aria-live','polite');
   let timer;
   copy.onclick = async () => {
@@ -84,7 +85,7 @@ for (const pre of document.querySelectorAll('article pre')) {
       selection.addRange(range);
       copy.textContent = '已选中，请手动复制';
     }
-    timer = setTimeout(() => { copy.textContent = '复制代码'; }, 2400);
+    timer = setTimeout(() => { copy.textContent = label; }, 2400);
   };
   const box = document.createElement('div');
   box.className = 'codebox';

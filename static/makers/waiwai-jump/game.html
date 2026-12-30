@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#97ddf5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>歪歪跳！ · 沐宸AI</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#172f49;--sky:#8ddafa;--cream:#fff9e7;--hot:#ff883c;--safe:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px)}
+html,body{margin:0;height:100%;width:100%;overscroll-behavior:none;overflow:hidden}
+body{color:var(--ink);display:grid;place-items:center;background-color:#0f253d;background-image:linear-gradient(#8cdcff0a 1px,transparent 1px),linear-gradient(90deg,#8cdcff0a 1px,transparent 1px),radial-gradient(ellipse at center,#285579,#10263e 68%);background-size:34px 34px,34px 34px,100% 100%;font:700 16px/1.3 ui-rounded,'PingFang SC','Microsoft Yahei',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,canvas,#scene{cursor:pointer;touch-action:manipulation}
+button{font:inherit;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;margin:0;padding:0;white-space:nowrap;letter-spacing:.025em}
+:focus-visible{outline:3px solid #c23e23;outline-offset:3px}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default}
+button svg{width:20px;height:20px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.35;fill:none}
+#game{position:relative;isolation:isolate;background:#94dbf5;overflow:hidden;display:flex;flex-direction:column;container-type:inline-size;width:min(100vw,60vh,484px);height:min(100vh,980px);width:min(100vw,60dvh,484px);height:min(100dvh,980px)}
+@media(min-width:560px) and (min-height:630px){#game{height:min(94vh,980px);width:min(55vh,484px);border-radius:32px;box-shadow:0 0 0 5px #fffbed,0 0 0 10px #101f35,0 26px 80px #030914a8}}
+@media(max-width:559px) and (orientation:portrait){#game{width:100vw}}
+header,.brand,.tools,.counter,.groups,.record,.more,.selector,.paperHead,.editTools,#paint{display:flex;align-items:center;justify-content:space-between}
+header{position:absolute;top:var(--top);width:100%;z-index:2;padding:3.7cqw 4.7cqw 0;pointer-events:none}
+.brand{font-weight:900;letter-spacing:.4px;gap:5px;font-size:clamp(14px,4.05cqw,19px)}
+.brand svg{width:clamp(22px,6.6cqw,34px);transform:rotate(-8deg)}
+.tools{pointer-events:auto;gap:9px}
+.soft{height:clamp(36px,9.3cqw,46px);border:2px solid var(--ink);border-radius:40px;background:var(--cream);font-size:clamp(13px,3.6cqw,17px);box-shadow:0 2px 0 var(--ink);gap:4px}
+#audio{aspect-ratio:1}
+#sketch{padding:0 12px 0 9px}
+#audio:not([aria-pressed=true]) .on,#audio[aria-pressed=true] .off{display:none}
+#scene{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:linear-gradient(#89d7fa,#b2edfa 52%,#ffe8a7 83%)}
+#scene{container:arena / size}
+#scene:focus-visible{outline-offset:-4px}
+#scene>*{pointer-events:none}
+.sky{position:absolute;inset:0;background-image:linear-gradient(#fff9ec44 1px,transparent 1px),linear-gradient(90deg,#fff9ec44 1px,transparent 1px);background-size:6cqw 6cqw;mask-image:linear-gradient(#0008,#000d 50%,transparent 89%)}
+.skyMarks{position:absolute;left:0;top:4.8%;width:100%}
+#meadow{display:block;position:absolute;width:100%;height:auto;bottom:-1px;overflow:visible}
+.heading{position:absolute;inset:calc(var(--top) + 16.5cqw) 0 0;text-align:center;display:flex;align-items:center;flex-direction:column}
+h1{margin:0 0 3cqw;width:64%;transform:rotate(-4deg);transform-origin:center;transition:opacity .12s,transform .16s}
+.emblem{display:block;width:100%;overflow:visible}
+#say{font-size:clamp(15px,4.2cqw,21px);font-weight:850;position:relative;max-width:95%;padding:2.3cqw 4cqw;background:#fffdf0;color:var(--ink);border:2.5px solid var(--ink);border-radius:40px;box-shadow:0 3px 0 #19384c;letter-spacing:.02em}
+#sub{margin-top:2.9cqw;font-size:clamp(12px,3.5cqw,16px);text-shadow:0 1px 0 #fff6}
+[data-phase=ready] #say:after{content:"";background:#fffdf0;position:absolute;bottom:-9px;left:24%;width:13px;height:13px;border:solid var(--ink);border-width:0 0 2.5px 2.5px;transform:skew(-15deg) rotate(-45deg)}
+[data-phase=win] #say{background:#fff28e}
+[data-phase=lose] #say{background:#ffdbb3}
+[data-phase=air] .heading,[data-phase=fall] .heading,[data-phase=run] .heading{top:calc(var(--top) + 15.5cqw)}
+[data-phase=air] h1,[data-phase=fall] h1,[data-phase=run] h1{height:0;overflow:hidden;opacity:0}
+[data-phase=air] #say,[data-phase=fall] #say,[data-phase=run] #say{border:0;box-shadow:none;background:transparent;text-shadow:0 2px 0 #fff8;padding:0;font-size:5.1cqw}
+.pad{display:flex;flex-direction:column;padding:3.6cqw 5cqw calc(var(--safe) + 1.5cqw);gap:3.1cqw;position:relative;border-top:3px solid var(--ink);background-color:var(--cream);background-image:radial-gradient(#d5bd883e .9px,transparent 1px);background-size:10px 10px;box-shadow:inset 0 3px 0 #fff}
+.counter{padding-inline:1.4cqw;font-size:clamp(13px,3.6cqw,16px);color:#4f626b}
+.counter b{font:900 1.23em/1 ui-rounded,"Avenir Next",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.counter em{font-style:normal;margin-inline:5px}
+.record{gap:5px}
+.record svg{width:1.45em}
+.groups{gap:3cqw}
+.selector{flex:1;background:#eadfca;border-radius:15px;box-shadow:inset 0 2px 0 #d3c5ac;padding:4px;min-width:0}
+.selector button{flex:1;border-radius:11px;font-size:clamp(14px,3.95cqw,18px);height:clamp(36px,9.4cqw,44px)}
+.selector button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 2px 0 #061a2d}
+#jump,#use{width:100%;background:linear-gradient(#ffa451 0%,#ff8c3a 70%);height:clamp(50px,15.7cqw,79px);font-weight:950;font-size:clamp(20px,5.8cqw,27px);border:3px solid var(--ink);border-radius:19px;box-shadow:0 5px 0 var(--ink),inset 0 4px 0 #ffd47a,inset 0 -4px 0 #ec6c2a;touch-action:none;letter-spacing:.05em;gap:9px}
+#jump svg{stroke-width:4px;width:1.22em;height:1.22em}
+#jump:active,#use:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink),inset 0 -3px 0 #ec6c2a}
+[data-phase=air] #jump{background:#ffcc5a}
+.more{margin-top:2px;padding-inline:3cqw;justify-content:center}
+.more i{height:16px;display:block;width:1px;background:#cbbda3}
+.more button{font-size:clamp(14px,3.85cqw,17px);height:max(42px,10cqw);width:49%}
+.more svg{width:1.15em}
+#paper{max-height:94vh;width:min(420px,92vw);overflow:auto;border:3px solid var(--ink);border-radius:22px;color:var(--ink);background:#fff8e6;box-shadow:0 6px 0 var(--ink);padding:18px}
+#paper::backdrop{background:#0f213ebd}
+h2{margin:0;font-size:23px}#close{font:30px/1 sans-serif;width:38px;height:38px}
+#paper p{font-size:14px;margin:6px 0 12px;font-weight:600}
+#board{width:min(100%,42vh);display:block;border:2px solid var(--ink);border-radius:12px;touch-action:none;cursor:crosshair;margin:auto;background:linear-gradient(#dcf1f59c 1px,transparent 1px),linear-gradient(90deg,#dcf1f59c 1px,transparent 1px),white;background-size:24px 24px}
+#paint{padding:15px 4px 4px;justify-content:space-around}
+#paint button{width:32px;height:32px;border-radius:100%;border:2px solid var(--ink)}
+#paint button[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:3px}
+.editTools button{height:46px;font-size:15px;padding:0 4px}
+#use{height:48px;font-size:18px}
+small{display:block;font-size:12px;font-weight:500;text-align:center;margin-top:17px;color:#53617a}
+#eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+#shine{animation:bob 2s ease-in-out infinite}
+#ear{transform-box:fill-box;transform-origin:80% 70%;animation:wiggle 2.8s ease-in-out infinite}
+[data-phase=ready] #squash{animation:idle 1.4s ease-in-out infinite}
+[data-phase=win] #squash{animation:cheer .66s ease-in-out 2}
+@keyframes idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.957)}}
+@keyframes cheer{50%{transform:translateY(-19px) rotate(7deg)}}
+@keyframes blink{0%,80%,84%,100%{transform:scaleY(1)}82%{transform:scaleY(.09)}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(6deg)}}
+@keyframes wiggle{0%,62%,90%,100%{transform:rotate(0)}71%{transform:rotate(11deg)}81%{transform:rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-aspect-ratio:3/5){.heading{top:calc(var(--top) + 20cqw)}h1{width:68%;margin-bottom:4cqw}}
+@media(max-height:700px) and (orientation:portrait){.pad{gap:2.2cqw;padding-top:2cqw;padding-bottom:var(--safe)}#jump{height:13.4cqw}.heading{top:calc(var(--top) + 16cqw)}h1{width:53%;margin-bottom:3cqw}.more button{height:40px}}
+@media(min-aspect-ratio:5/8) and (orientation:portrait){#meadow{width:90%;left:5%}#meadow #horizon{transform:scaleX(1.2) translateX(-35px)}.pad{gap:7px;padding-top:8px}h1{width:50%}#say{padding:6px 12px}#sub{margin-top:6px}}
+@media(orientation:landscape) and (max-height:629px){
+#game{width:min(100vw,186dvh);height:100dvh;flex-direction:row;container-type:normal}
+#scene{height:100%;flex:1}
+header{width:56%;padding:6px 14px;top:0;container-type:inline-size}
+.soft{height:34px}.pad{width:44%;border:0;border-left:3px solid var(--ink);justify-content:center;padding:12px 16px;gap:14px;container-type:inline-size}
+.heading{top:12cqw}h1{width:32%;margin-bottom:2cqw}
+#say{font-size:14px;padding:4px 10px;box-shadow:0 2px 0 var(--ink)}
+#sub{margin-top:7px;font-size:12px}.selector{padding:3px}.selector button{font-size:13px}.groups{gap:7px}
+#jump{font-size:19px;gap:3px}#paper{max-height:96dvh}
+}
+@container arena (min-aspect-ratio: 3/4) {
+ .skyMarks{top:-5%}
+ h1{width:54%;margin-bottom:3cqw}
+ #say{font-size:3.9cqw;padding:1.8cqw 3.4cqw}
+ #sub{margin-top:2.2cqw}
+ #game:is([data-phase="win"],[data-phase="lose"]) h1{width:40%}
+ #game:is([data-phase="win"],[data-phase="lose"]) #prize{visibility:hidden}
+}
+@container arena (min-aspect-ratio: 9/10) {
+ #meadow{width:85%;left:7.5%}
+ #horizon{transform:scaleX(1.2) translateX(-35px)}
+ h1{width:31%;margin-bottom:1.85cqw}
+ .skyMarks{top:-9%}
+ #say{font-size:clamp(12px,3.25cqw,17px);padding:1cqw 2.5cqw}
+ #game:is([data-phase="win"],[data-phase="lose"]) h1{display:none}
+ #game:is([data-phase="air"],[data-phase="fall"],[data-phase="run"]) #say{font-size:3.7cqw}
+}
+@media(max-height:360px) and (orientation:landscape){.pad{padding:7px;gap:8px}.more button{font-size:13px}.counter{font-size:12px}#jump{font-size:16px}.selector button{font-size:12px}}</style></head>
+<body>
+<main id="game" data-phase="ready" data-character="wai" aria-label="歪歪跳，点击跳过小溪">
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9Q5 3 15 3Q26 2 28 11L29 21Q28 29 17 29Q4 30 3 21Z" fill="#17304c"/><path d="M11 12C9 5 24 5 21 13Q20 15 16 17V18M16 23V23.5" stroke="#ffa441" stroke-width="3.8" fill="none" stroke-linecap="round"/></svg>沐宸AI</div>
+ <div class="tools">
+ <button class="soft" id="sketch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-5L17 3q4-2 4 3.6L8 20Z" fill="#ffbd4d"/><path d="M5 15l4 4M14 6l4 4M3 21l3-2"/></svg>画一只</button>
+ <button class="soft" id="audio" aria-label="音效" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path class="off" d="M17 10l5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button></div>
+</header>
+<section id="scene" role="button" tabindex="0" aria-label="游戏场景，点击起跳">
+ <div class="sky"></div>
+ <svg class="skyMarks" viewBox="0 0 400 300" aria-hidden="true">
+  <g fill="none" stroke-linecap="round" stroke-width="4" stroke="#fff9d2">
+   <path d="M48 117l-14 -5m16 16-16 2m15-25-7-9"/>
+  </g>
+  <g stroke="#d88734" stroke-width="2.6" transform="translate(355 165) rotate(16)" stroke-linecap="round"><path d="M0 -35v-9M0 35v9M35 0h9M-35 0h-9M25 25l6 6M-25 25l-6 6M-25-25l-6-6M25-25l6-6"/><circle r="27" fill="#ffe370"/><path d="M-10-4v4m19-4v4m-13 4q5 7 9 0" stroke="#143251" stroke-width="2.9" fill="none"/><path d="M-18 4h3m16 0" stroke="#ff9945" stroke-width="4"/><path d="M15 4h3" stroke="#ff9945" stroke-width="4"/></g>
+ </svg>
+ <svg viewBox="0 0 400 382" id="meadow" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="earth" x2="0" y2="1"><stop stop-color="#ae603f"/><stop offset="1" stop-color="#694253"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#dfee73"/><stop offset="1" stop-color="#8fc54d"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#53d4df"/><stop offset="1" stop-color="#278dae"/></linearGradient>
+ <pattern id="clay" width="64" height="54" patternUnits="userSpaceOnUse">
+  <g stroke-linecap="round" stroke="#643e3c" stroke-width="2" fill="#df9153">
+   <path d="M1 16Q5 3 19 7L22 14L14 21L3 20Z"/><path d="M37 44L43 33Q54 29 59 34L56 45L48 49Z"/>
+  </g>
+  <path d="M3 14L9 8L16 8M42 40L48 36H54" fill="none" stroke="#ffc46d" stroke-width="3"/>
+  <path d="M2 37l8 6M27 31l4 2M41 7l1 3M55 18l4 1M24 50l1 2" stroke="#462f3d" stroke-width="3.5" stroke-linecap="round"/>
+ </pattern>
+ <pattern id="squares" width="14" height="14" patternUnits="userSpaceOnUse">
+   <path fill="#fffef2" d="M0 0H14V14H0Z"/><path fill="#20314d" d="M0 0H7V7H0M7 7h7v7H7"/>
+ </pattern>
+ <g id="isle" stroke="#17334a" stroke-linecap="round" stroke-linejoin="round">
+   <g fill="url(#earth)"><path id="bluff" stroke-width="3.6" d="M-219 8H-5L-7 31L-12 45L-9 55L-15 67L-16 85L-24 123L-213 123Z"/></g>
+   <use href="#bluff" fill="url(#clay)" opacity=".28" stroke="none"/>
+   <path d="M-214 22Q-205 38 -192 30T-160 36T-129 30T-108 30T-80 32T-62 30T-46 35T-27 31Q-12 39-6 24V13H-214" fill="#622f37" opacity=".45" stroke="none"/>
+   <path d="M-219 0Q-178 -2 -120 0T-40 0L-10 0Q2 -1 2 9L0 21Q-5 30-14 26Q-23 19-29 23L-33 29Q-44 37-50 28T-67 23Q-77 40-91 26Q-101 17-109 24T-124 27Q-140 20-153 28Q-169 38-174 26Q-181 21-194 29T-219 29Z" stroke-width="3.8" fill="url(#grass)"/>
+   <path d="M-211 5H-16Q-4 5-4 11" stroke="#faffae" stroke-width="4.2" fill="none"/>
+   <path d="M-27 14l3 4 4-6m-65-2 3 5 4-5m-51 3 3 5 4-5m-42 1 2 3 4-5" fill="none" stroke="#6caa44" stroke-width="2.7"/>
+   <path d="M-71 47l-7 4m-6 8-7-1m57 4-2 10m-10 8-5 3m-95-33-1 6m59 31 6 3m-73-5 6-3" stroke-width="3.4" stroke="#efa365" opacity=".64"/>
+ </g>
+ <g id="pines">
+  <path d="M0 0V-11" stroke="#306a61" stroke-width="4"/>
+  <path d="M0 -48L-10 -31L-6 -32L-14 -18L-9 -19L-17 -7Q1 -3 17 -8L10 -18L14 -17L5 -32L10 -30Z" fill="#419982"/>
+  <path d="M0 -45L-2 -17L0 -7L14 -9L9 -19L12 -18L5 -32L8 -31Z" fill="#368372"/>
+ </g>
+ <g id="tuft" stroke="#194058" stroke-width="2.3" fill="#85c34a" stroke-linejoin="round">
+   <path d="M-13 1Q-17-2-17-9Q-12-9-7-5L-9-15Q-4-13-2-7Q1-16 7-18L5-7Q11-12 17-9L13 1"/>
+ </g>
+ <g id="cloud"><path d="M0 43Q-1 26 18 26C16 5 52 -11 66 15Q90 6 97 28Q116 24 119 43C109 51 17 50 0 43Z" fill="#fffff0"/><path d="M6 42Q45 48 113 42" stroke="#e2f5f1" stroke-width="4" stroke-linecap="round" fill="none"/></g>
+ <g id="daisy" stroke="#213e49" stroke-linecap="round" stroke-width="1.8">
+  <path d="M0 0Q2 -10 -3 -21M1 -6l6 -5" fill="none"/><path d="M-5-17Q-15-16-10-23Q-11-31-4-28Q1-34 3-26Q10-23 3-18Q2-11-5-17Z" fill="#fff8de"/><circle cx="-3" cy="-22" r="3.2" fill="#fdb534" stroke-width="1"/>
+ </g>
+ <g id="gem" stroke-linejoin="round">
+  <path d="M0-19L6-7L20-5L10 5L12 19L0 13L-12 19L-10 5L-20-5L-6-7Z" fill="#ffce3b" stroke="#193349" stroke-width="3"/>
+  <path d="M-11-3L-4-4L0-13" stroke="#fffad3" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M-5 0v4M4-1v4" stroke="#182e43" stroke-width="2.4" stroke-linecap="round"/>
+ </g>
+</defs>
+<g id="horizon">
+ <g opacity=".9"><use href="#cloud" transform="translate(-29 88) scale(.97)"/><use href="#cloud" transform="translate(292 65) scale(1.21)"/>
+ <use href="#cloud" transform="translate(141 148) scale(.53)"/><use href="#cloud" transform="translate(270 146) scale(.57)"/></g>
+ <g fill="none" stroke="#3f7c90" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M92 138q6 -2 9 4q2 -7 10 -8M111 123q3-1 6 3q1-4 7-6M256 143q5-2 7 3q2 -6 8-6"/></g>
+ <path fill="#82cbcf" d="M-10 201Q34 158 70 178T134 209Q195 144 246 182Q268 198 295 216Q363 142 410 151V382H-10"/>
+ <path fill="#b0e2d5" d="M108 235Q171 163 197 169Q149 192 149 252ZM256 243Q338 159 364 164Q315 185 311 234Z"/>
+ <path fill="#6cbba7" d="M-10 209Q25 182 53 196T158 254Q185 259 213 237T272 214T343 203T410 173V383H-10Z"/>
+ <path fill="#7dcc98" d="M-10 237Q26 199 152 259Q196 272 263 243T410 230V379H-10"/>
+ <g opacity=".56"><use href="#pines" transform="translate(122 251) scale(.61)"/><use href="#pines" transform="translate(140 257) scale(.9)"/><use href="#pines" transform="translate(212 262) scale(.62)"/><use href="#pines" transform="translate(227 261) scale(.9)"/><use href="#pines" transform="translate(248 252) scale(.64)"/></g>
+ <path d="M0 245Q30 207 99 258Q197 324 327 241Q407 201 498 245V390H0Z" fill="#479785"/>
+ <path d="M-10 275Q67 254 134 296Q218 347 294 293T412 259V392H-10Z" fill="#267878"/>
+ <use href="#pines" transform="translate(12 277) scale(1.8)"/><use href="#pines" transform="translate(386 270) scale(1.84)"/><use href="#pines" transform="translate(363 282) scale(1.13)"/>
+ <path d="M66 320Q190 344 313 326L343 386H72Z" fill="url(#lake)"/>
+ <path d="M130 338h45m-22 9h53m14 9h70m-70-18h38" stroke="#b7fff0" opacity=".53" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<g transform="translate(121 272)">
+ <use href="#tuft" x="-94" y="1"/><use href="#tuft" transform="translate(-4 1) scale(.53)"/>
+ <use href="#daisy" transform="translate(-96 -1) rotate(-12)"/><use href="#isle"/>
+</g>
+<g id="rightBank" transform="translate(282 272)">
+ <use href="#tuft" x="109"/><use href="#tuft" transform="translate(24 1) scale(.65)"/>
+ <use href="#daisy" transform="translate(94 1) rotate(14) scale(.82)"/>
+ <g transform="translate(62 0)" id="flag" stroke="#18344d" stroke-width="3.6" stroke-linejoin="round">
+  <path d="M-2 0V-84" stroke-width="5.5"/><path d="M-1 0V-84" stroke="#ffe2a0" stroke-width="1.6"/>
+  <path d="M0 -79Q10 -82 18 -77T42 -76L40 -48Q27 -44 18 -49T0 -50Z" fill="url(#squares)"/>
+  <circle cx="-2" cy="-85" r="5" fill="#ff982d"/>
+ </g>
+ <use href="#isle" transform="scale(-1 1)"/>
+</g>
+<g id="prize" transform="translate(211 152)"><g id="shine"><use href="#gem"/>
+  <g fill="#fff9bc" stroke-linecap="round"><path d="M-29-6l2 7 4 2-5 2-2 6-2-7-4-2 5-3Zm54-16 2 6 5 2-5 3-2 6-2-7-5-2 5-2Z"/></g></g>
+</g>
+<g id="trail"></g>
+<ellipse id="shadow" cx="88" cy="272" rx="33" ry="5" fill="#112c42" opacity=".24"/>
+<g id="bodyPos" transform="translate(88 272)">
+ <g id="squash">
+   <g transform="translate(-46 -92) scale(.575)" id="doodle"><g id="wai" stroke="#142c43" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <g fill="#172f45">
+  <g class="leg" id="rear"><path d="M37 122Q41 136 34 147C31 158 56 157 56 151Q56 146 49 145L53 123Z"/><path d="m36 148 15 2" stroke="#ffbe52" stroke-width="2.5"/></g>
+  <g class="leg" id="mid"><path d="M72 125L70 150Q70 158 87 155C94 155 93 147 84 147L88 124Z"/><path d="m75 151 10 0" stroke="#ffbe52" stroke-width="2.5"/></g>
+  <g class="leg" id="fore"><path d="M106 122L111 150Q112 156 128 152C136 148 131 142 122 144L121 122Z"/><path d="m115 149 10 -2" stroke="#ffbe52" stroke-width="2.5"/></g>
+ </g>
+ <g id="fur">
+ <path fill="#ff9638" d="M32 103Q13 88 7 97Q6 115 24 119L38 117"/>
+ <path fill="#ff9e3c" d="M92 41Q98 16 116 5C126 0 129 34 119 58Z"/><path fill="#e36529" stroke="none" d="M104 38Q108 24 118 15L115 44"/>
+ <path fill="#ff9834" d="M29 63Q36 43 67 36L62 29Q72 26 80 33Q86 25 93 26L91 34Q129 37 139 68Q142 79 142 92L149 87L144 101Q156 121 130 132Q113 140 80 138Q37 140 23 123Q15 111 19 97L13 99L22 85L16 78L25 79Z"/>
+ <path fill="#ffb344" stroke="none" d="M29 75Q39 42 75 41Q101 33 124 56Q140 70 135 93L112 102Q45 104 31 86Z"/>
+ <path fill="#e86328" stroke="none" d="M21 101Q26 120 48 124L85 126L132 120L143 108Q146 134 91 135Q19 140 21 101Z"/>
+ <path fill="#ffe3a4" stroke="none" d="M55 130Q53 102 94 101Q126 101 129 129Q105 138 74 135Z"/>
+ <path stroke="#f28c39" stroke-width="3" fill="none" d="m79 120 4 3 3-4m13 5 3 2 3-3"/>
+ <g id="ear">
+ <path fill="#ff9e3c" d="M32 65Q26 44 15 40Q3 39 8 31Q22 11 41 16Q60 20 62 40Q51 45 45 57"/>
+ <path fill="#ffce62" stroke="none" d="M15 31Q40 10 52 34Q33 26 30 48Q25 34 15 31"/>
+ <path fill="#ff7761" d="M11 38Q18 51 25 54Q30 48 35 36Q16 31 11 38Z" stroke-width="4"/>
+ <path d="M9 38Q22 31 36 36" fill="none" stroke-width="4"/>
+ </g>
+ <path d="M68 49Q76 45 82 46M55 54l2-1" stroke="#ffdf86" stroke-width="4"/>
+ <path d="M35 89l-5 3m9 3-5 3m1 3 3 1" stroke="#da5426" stroke-width="3"/>
+ <g fill="#ff7350" stroke="none"><ellipse cx="55" cy="94" rx="11" ry="6"/><ellipse cx="133" cy="90" rx="8" ry="6"/></g>
+ <g id="eyes" fill="#fffef1" stroke-width="4.6">
+ <ellipse cx="69" cy="76" rx="16.3" ry="19.5"/><ellipse cx="118" cy="74" rx="14" ry="18"/>
+ <g fill="#122b42" stroke="none">
+ <ellipse cx="75" cy="76" rx="8" ry="11"/><ellipse cx="122" cy="74" rx="7.6" ry="10"/>
+ <circle fill="#fff" cx="78" cy="71" r="3"/><circle fill="#fff" cx="125" cy="69" r="3"/>
+ </g></g>
+ <path fill="#172a3c" d="M82 95Q96 100 111 92Q110 113 96 113Q86 113 82 95Z" stroke-width="3.6"/>
+ <path fill="#ff7571" stroke="none" d="M90 107Q95 102 105 107Q98 115 90 107Z"/>
+ <path fill="#fff9da" stroke="none" d="m86 97 4 7 4-6"/>
+ </g>
+</g></g>
+   <image id="custom" x="-46" y="-92" height="92" width="92" preserveAspectRatio="xMidYMax meet" visibility="hidden"/>
+ </g>
+</g>
+<g id="waves"><path d="M-5 362Q4 357 15 362T35 362T55 362T75 362T95 362T115 362T135 362T155 362T175 362T195 362T215 362T235 362T255 362T275 362T295 362T315 362T335 362T355 362T375 362T395 362T415 362V401H-5Z" fill="#51ccd6" stroke="#dffff7" stroke-width="4"/><path d="M-5 373Q5 369 15 373T35 373T55 373T75 373T95 373T115 373T135 373T155 373T175 373T195 373T215 373T235 373T255 373T275 373T295 373T315 373T335 373T355 373T375 373T395 373T415 373V401H-5Z" fill="#2697b1"/></g>
+<g id="debris"></g>
+</svg>
+ <div class="heading">
+  <h1 aria-label="歪歪跳！"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 122" class="emblem" aria-hidden="true">
+ <defs>
+  <g id="crook" stroke-linecap="round" stroke-linejoin="round" fill="none">
+   <path d="M10 7Q42 6 67 7M42 9Q35 24 8 37M36 22V44M51 23L68 36M12 51L65 51M40 53L40 84M45 66L61 66M19 66L19 84M7 85Q40 84 70 85"/>
+  </g>
+  <g id="jumpLogo" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M7 16L30 16L29 42L8 42L7 16M22 43L22 79M23 57L31 56M7 57L8 83M4 86L32 77M48 9L48 55Q48 75 36 87M35 23L41 35M35 60L48 49M66 9L65 76Q65 90 83 82L85 71M82 20L68 35M68 47L82 57"/>
+   <path d="M107 11L103 55M101 81l.5-2"/>
+  </g>
+  <g id="wordMark">
+   <use href="#crook" transform="translate(19 23) rotate(-7 39 45)"/><use href="#crook" transform="translate(104 15) rotate(4 39 45)"/>
+   <use href="#jumpLogo" transform="translate(190 12) rotate(-5 40 45)"/>
+  </g>
+ </defs>
+ <g stroke="#1a3d51" stroke-linejoin="round">
+ <use href="#wordMark" transform="translate(1 5)" stroke-width="26"/>
+ <use href="#wordMark" stroke="#fffdf3" stroke-width="28"/>
+ <use href="#wordMark" stroke="#172e49" stroke-width="20"/>
+ <g transform="translate(0 -1.5)" stroke-width="12" stroke="#fffaf0">
+ <use href="#crook" transform="translate(19 23) rotate(-7 39 45)"/>
+ <use href="#crook" transform="translate(104 15) rotate(4 39 45)"/>
+ <use href="#jumpLogo" transform="translate(190 12) rotate(-5 40 45)" stroke="#ff832d"/>
+ </g>
+ </g>
+ <path d="M324 54L326 65L336 67L326 71L322 81L319 71L309 67L319 64Z" stroke="#162e49" stroke-linejoin="round" stroke-width="2.8" fill="#ffdb59"/>
+</svg></h1>
+  <div id="say" role="status" aria-live="polite"></div>
+  <div id="sub"></div>
+ </div>
+</section>
+<section class="pad" aria-label="操作面板">
+ <div class="counter"><span><b id="touches">0</b> 次点击 <em>·</em> <b id="leaps">0</b> 次起跳</span><span class="record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 3.6 6.7 7.4 1.1-5.5 5.3 1.4 7.8-6.9-3.8-6.9 3.8 1.4-7.8L1 8.8l7.4-1.1Z" fill="#ffbe34" stroke="#172f49" stroke-width="2" stroke-linejoin="round"/></svg>连胜 <b id="streak">0</b></span></div>
+ <div class="groups">
+   <div class="selector" role="group" aria-label="关卡"><button id="narrow">窄沟</button><button id="wide">宽沟</button></div>
+   <div class="selector" role="group" aria-label="跳跃方式"><button id="single">单跳</button><button id="double">二段跳</button></div>
+ </div>
+ <button id="jump"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 18 16 7l11 11M10 25l6-6 6 6"/></svg><span>点一下，起跳</span></button>
+ <div class="more"><button id="walk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>只走不跳</button><i></i><button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v6h6M3 12a9 9 0 1 1 3 7"/></svg>重新开始</button></div>
+</section>
+</main>
+<dialog id="paper" aria-labelledby="editLabel">
+ <div class="paperHead"><h2 id="editLabel">画个主角</h2><button id="close" aria-label="关闭画板">×</button></div>
+ <p>手指随便画几笔，换你的怪兽来跳！</p>
+ <canvas id="board" aria-label="画板" width="720" height="720"></canvas>
+ <div id="paint" role="group" aria-label="画笔颜色"></div>
+ <div class="editTools"><button id="restore">用回歪歪</button><button id="undo">撤销</button><button id="clear">清空</button></div>
+ <button id="use" disabled>带它去跳</button>
+ <small>涂鸦只在当前页面使用，关闭或刷新后消失。</small>
+</dialog>
+<script>
+'use strict';
+function createJump(level, mode) {
+  const start = 88, speed = 195, gravity = 1050, launch = 441, depth = 88;
+  const rimTime = (121 - start) / speed;
+  const xAt = t => Math.min(345, start + speed * t);
+  const done = () => s.phase === 'win' || s.phase === 'lose';
+  let airborneAt = rimTime, initialY = 0, initialVy = 0;
+  const timeAt = y => airborneAt + (initialVy + Math.sqrt(initialVy ** 2 + 2 * gravity * (initialY - y))) / gravity;
+
+  const s = {
+    level: level === 'wide' ? 'wide' : 'narrow', mode: mode === 'double' ? 'double' : 'single',
+    phase: 'ready', x: start, y: 0, vy: 0, edge: level === 'wide' ? 282 : 210,
+    jumps: 0, taps: 0, landing: null, t: 0,
+    jump() {
+      if (done()) return false;
+      s.taps++;
+      const second = s.mode === 'double' && s.phase === 'air' && s.jumps === 1;
+      if (s.phase !== 'ready' && s.phase !== 'run' && !second) return false;
+      s.phase = 'air';
+      s.jumps++;
+      airborneAt = s.t;
+      initialY = s.y;
+      initialVy = s.vy = launch;
+      return true;
+    },
+    walk() {
+      if (s.phase === 'ready') s.phase = 'run';
+    },
+    step(dt) {
+      if (s.phase === 'ready' || done() || !Number.isFinite(dt) || dt <= 0) return;
+      s.t += dt;
+      s.x = xAt(s.t);
+      if (s.phase === 'run' && s.t < rimTime) return;
+
+      // 按经过地面和水面的准确时刻判定，避免长帧越过沟沿后误获胜。
+      const groundAt = timeAt(0);
+      if (s.t >= groundAt - 1e-12) {
+        s.landing = xAt(groundAt);
+        const won = s.landing >= s.edge;
+        const waterAt = timeAt(-depth);
+        if (won || s.t >= waterAt - 1e-12) {
+          s.phase = won ? 'win' : 'lose';
+          s.t = won ? groundAt : waterAt;
+          s.x = xAt(s.t);
+          s.y = won ? 0 : -depth;
+          s.vy = 0;
+          return;
+        }
+        s.phase = 'fall';
+      }
+      const elapsed = s.t - airborneAt;
+      s.y = initialY + elapsed * (initialVy - gravity * elapsed / 2);
+      s.vy = initialVy - gravity * elapsed;
+    }
+  };
+  return s;
+}
+const $ = (id) => document.getElementById(id);
+const root = $('game'), btn = $('jump'), paper = $('paper');
+let s, chain=0, timer=null, stamp=0, picked=false, particles=[], path=[], loc=0, audio=false, ctx;
+const still=()=>['win','lose','ready'].includes(s.phase);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=n=>Math.round(n*100)/100;
+function beep(from,to,duration,level=.045){
+  if(!audio)return;
+  try{
+    ctx ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    const osc=ctx.createOscillator(), vol=ctx.createGain(), start=ctx.currentTime;
+    osc.type='sine';osc.frequency.setValueAtTime(from,start);osc.frequency.exponentialRampToValueAtTime(to,start+duration);
+    vol.gain.setValueAtTime(.0001,start);vol.gain.exponentialRampToValueAtTime(level,start+.009);
+    vol.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(vol);vol.connect(ctx.destination);osc.start();osc.stop(start+duration+.01);
+  }catch{audio=false;$('audio').setAttribute('aria-pressed','false')}
+}
+$('audio').onclick=()=>{audio=!audio;$('audio').setAttribute('aria-pressed',String(audio));beep(540,880,.12)};
+function setText(node,txt){if(node.textContent!==txt)node.textContent=txt}
+function arrange(){
+ const wide=s.level==='wide', dbl=s.mode==='double', hero=$('say');
+ let message,action='点一下，起跳',extra='';
+ switch(s.phase){
+ case 'ready':
+    message=wide?(dbl?'跳到半空，再点一下！':'宽沟，一下能过去吗？'):'三条腿，能跳到对岸吗？';
+    if(dbl&&!wide)message='空中还能再跳一次！';
+    if(root.dataset.character==='drawn'&&!wide&&!dbl)message='你画的主角，准备好了吗？';
+    break;
+ case 'run':message='小心脚下！';action='快跳！';break;
+ case 'air':
+    if(dbl&&s.jumps===1){message='半空再点！';action='再跳一次！'}
+    else {message= s.taps>s.jumps?'跳跃次数用完啦':s.jumps===2?'第二跳！':'能过吗？';action=s.jumps===2?'飞起来啦！':'跳跃中…'}
+    break;
+ case 'fall':message='哎呀！';action='落水啦';break;
+ case 'win':
+    message=wide?'过宽沟啦！':'轻松过关！';
+    extra=(!wide?'试试更宽的沟':s.jumps===1?'好险！你踩准了沟边':'第二下，真的跳起来了')+(picked?' · 摘到星星':'');
+    action=wide?'再玩一次':'挑战宽沟';
+    break;
+ case 'lose':
+    message=s.jumps===0?'扑通！记得起跳呀':s.jumps===2?'第二下太早啦！':'扑通！还差一点';
+    extra=s.jumps===0?'点画面或下边的起跳键':s.jumps===2?'等它快到最高点，再点第二下':dbl?'跳起来以后，半空中再点一下':'保持沟宽不变，试试空中再跳';
+    action=wide&&!dbl&&s.jumps?'换成二段跳':'再试一次';
+    break;
+ }
+ setText(hero,message);setText($('sub'),extra);setText(btn.querySelector('span'),action);
+ setText($('touches'),String(s.taps));setText($('leaps'),String(s.jumps));setText($('streak'),String(chain));
+ $('walk').disabled=!still();$('scene').setAttribute('aria-label','游戏场景，'+action);
+}
+function translate(node,x,y){node.setAttribute('transform','translate('+rnd(x)+' '+rnd(y)+')')}
+function burst(x,y,colors,n=11){
+ if(reduced)return;
+ for(let i=0;i<n;i++){
+  const node=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  node.setAttribute('r',2+Math.random()*3);node.setAttribute('fill',colors[i%colors.length]);
+  $('debris').appendChild(node);
+  const t=.23+Math.random()*.35;
+  particles.push({node,x,y,start:performance.now(),t,vx:Math.random()*220-110,vy:-80-Math.random()*200});
+ }
+}
+function effects(now){
+ particles=particles.filter(p=>{
+    const dt=Math.max(0,(now-p.start)*.001);
+    if(dt>=p.t){p.node.remove();return false}
+    translate(p.node,p.x+dt*p.vx,p.y+p.vy*dt+460*dt*dt);
+    p.node.setAttribute('opacity',Math.min(1,3-3*dt/p.t));return true
+ });
+}
+function frame(){
+ const water=s.phase==='lose', flying=s.phase==='air'||s.phase==='fall';
+ const inGap=water||s.phase==='fall';
+ const x=inGap?Math.min(s.edge-26,Math.max(145,s.x)):s.x;
+ const y=water?401:272-s.y;
+ const tilt=flying?Math.max(-.22,Math.min(.2,-s.vy*.00052)):water?-.16:0;
+ $('bodyPos').setAttribute('transform','translate('+rnd(x)+' '+rnd(y)+') rotate('+rnd(tilt*56)+')');
+ const legs=$('doodle').querySelectorAll('.leg');
+ legs.forEach((el,k)=>el.setAttribute('transform','translate('+(flying?(k-1)*4:0)+' '+(flying?-Math.abs(k-1)*5:s.phase==='run'?Math.sin(s.t*46+k*2)*4:0)+')'));
+ $('shadow').setAttribute('cx',x);
+ $('shadow').style.opacity=!inGap&&(s.x<=121||s.x>=s.edge)?String(.25*Math.max(.1,1-s.y/110)):'0';
+ if(!picked&&s.jumps&&s.phase==='air'&&Math.hypot(s.x-(s.edge===282?211:167),s.y-75)<34){
+    picked=true;$('prize').style.visibility='hidden';burst(x,y-40,['#fffbb5','#ffb330'],9);beep(800,1230,.13,.026);
+ }
+ if(!reduced&&flying&&s.t>loc+.048){
+    loc=s.t;
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx',x-7);dot.setAttribute('cy',y-20);dot.setAttribute('r',3);
+    dot.setAttribute('fill','#fffde7');dot.setAttribute('stroke','#326275');dot.setAttribute('stroke-width',.85);
+    $('trail').appendChild(dot);path.push(dot);
+    if(path.length>31)path.shift().remove();
+ }
+ for(const key of ['mode','level','phase','x','y','taps','jumps','landing','edge','t']){
+   const v=s[key]==null?'':String(typeof s[key]==='number'?rnd(s[key]):s[key]);
+   if(root.dataset[key]!==v)root.dataset[key]=v;
+ }
+ root.dataset.star=String(picked);
+}
+function advance(now){
+ if(still()||document.hidden)return;
+ const dt=Math.max(0,(now-stamp)/1000);
+ stamp=Math.max(stamp,now);
+ const before=s.phase;
+ s.step(dt);
+ frame();
+ if(before!==s.phase){
+  if(s.phase==='win'){
+    chain++;burst(s.x-16,182,['#fff58c','#ff7c3d','#fbf8ee','#11b598'],26);beep(540,1120,.29)
+  }
+  if(s.phase==='lose'){
+    chain=0;burst(Math.min(s.edge-29,Math.max(151,s.x)),362,['#fff','#83ebff','#17b2d3'],24);beep(290,66,.27)
+  }
+  arrange();
+ }
+}
+function animate(){
+ timer=null;const now=performance.now();advance(now);effects(now);
+ if((!still()||particles.length)&&!document.hidden)wake();
+}
+function wake(){if(timer===null)timer=requestAnimationFrame(animate)}
+function init(level,mode){
+ if(timer!==null){cancelAnimationFrame(timer);timer=null}
+ s=createJump(level,mode);
+ path=[];loc=0;particles=[];picked=false;
+ $('trail').replaceChildren();$('debris').replaceChildren();
+ translate($('rightBank'),s.edge,272);
+ translate($('prize'),level==='wide'?211:167,152);$('prize').style.visibility='';
+ for(const k of ['single','double','narrow','wide'])$(k).setAttribute('aria-pressed',String(k===s.mode||k===s.level));
+ frame();arrange();
+}
+function act(){
+ if(paper.open||document.hidden)return;
+ const now=performance.now();
+ advance(now);
+ if(s.phase==='win'||s.phase==='lose'){
+    if(s.phase==='win'&&s.level==='narrow')init('wide',s.mode);
+    else if(s.phase==='lose'&&s.mode==='single'&&s.level==='wide'&&s.jumps)init('wide','double');
+    else init(s.level,s.mode);
+    return;
+ }
+ if(s.phase==='ready')stamp=now;
+ if(s.jump()){
+    burst(s.x,270-s.y,['#fffdf4','#ffe599'],8);
+    beep(s.jumps===1?270:480,s.jumps===1?670:1000,.16);
+ }else beep(120,86,.05,.02);
+ frame();arrange();wake();
+}
+for(const target of [btn,$('scene')]){
+ target.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();act()}};
+ target.onclick=e=>{if(e.detail===0||!window.PointerEvent)act()};
+}
+$('scene').onkeydown=e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();act()}};
+document.addEventListener('keydown',e=>{
+ if(paper.open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)act()}
+ if(e.code==='KeyR'&&!e.repeat)init(s.level,s.mode);
+});
+for(const k of ['single','double'])$(k).onclick=()=>init(s.level,k);
+for(const k of ['narrow','wide'])$(k).onclick=()=>init(k,s.mode);
+$('reset').onclick=()=>init(s.level,s.mode);
+$('walk').onclick=()=>{
+ if(!still())return;
+ init(s.level,s.mode);stamp=performance.now();s.walk();frame();arrange();wake();
+};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(timer!==null)cancelAnimationFrame(timer);timer=null}
+ else{stamp=performance.now();if(!still()||particles.length)wake()}
+});
+init('narrow','single');
+const board=$('board'), pen=board.getContext('2d');
+const colors={'墨蓝':'#172f49','橙色':'#ff7e26','黄色':'#f7bd17','红色':'#ec4347','绿色':'#1d9c69','紫色':'#864dde'};
+let ink=colors['墨蓝'], lines=[], ptr=null, total=0;
+function lineFrom(points,color){
+ pen.lineCap='round';pen.lineJoin='round';pen.lineWidth=21;
+ pen.beginPath();pen.strokeStyle=color;pen.moveTo(...points[0]);
+ if(points.length===1)pen.lineTo(points[0][0]+.1,points[0][1]);
+ for(const p of points)pen.lineTo(...p);
+ pen.stroke();
+}
+function rerender(){
+ pen.clearRect(0,0,720,720);
+ lines.forEach(st=>lineFrom(st.points,st.color));
+ total=lines.reduce((n,l)=>n+l.points.length,0);
+ buttons();
+}
+function buttons(){for(const k of ['use','clear','undo'])$(k).disabled=!lines.length}
+for(const [name,color] of Object.entries(colors)){
+ const b=document.createElement('button');b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(color===ink));b.style.backgroundColor=color;
+ b.onclick=()=>{ink=color;for(const item of $('paint').children)item.setAttribute('aria-pressed',String(b===item))};
+ $('paint').appendChild(b);
+}
+function point(e){
+ const box=board.getBoundingClientRect();
+ return [e.clientX-box.left-2,e.clientY-box.top-2].map(v=>Math.max(10,Math.min(710,720*v/board.clientWidth)));
+}
+board.onpointerdown=e=>{
+ if(!e.isPrimary||ptr!==null||e.button!==0||total>=35000)return;
+ board.setPointerCapture(e.pointerId);e.preventDefault();ptr=e.pointerId;
+ const points=[point(e)];lines.push({points,color:ink});total++;
+ lineFrom(points,ink);buttons()
+};
+board.onpointermove=e=>{
+ if(ptr!==e.pointerId||total>=35000)return;
+ const points=lines[lines.length-1].points,next=point(e),last=points[points.length-1];
+ if(Math.hypot(next[0]-last[0],next[1]-last[1])<2)return;
+ points.push(next);total++;lineFrom([last,next],ink);
+};
+board.onlostpointercapture=board.onpointercancel=board.onpointerup=e=>{if(e.pointerId===ptr)ptr=null};
+$('undo').onclick=()=>{if(ptr===null){lines.pop();rerender()}};
+$('clear').onclick=()=>{if(ptr===null){lines=[];rerender()}};
+$('sketch').onclick=()=>{init(s.level,s.mode);buttons();paper.showModal()};
+$('close').onclick=()=>paper.close();
+paper.onclose=()=>ptr=null;
+function changeCharacter(uri){
+ $('custom').setAttribute('visibility',uri?'visible':'hidden');
+ $('doodle').setAttribute('visibility',uri?'hidden':'visible');
+ if(uri)$('custom').setAttribute('href',uri);else $('custom').removeAttribute('href');
+ root.dataset.character=uri?'drawn':'wai';
+ paper.close();init(s.level,s.mode);
+}
+$('restore').onclick=()=>changeCharacter(null);
+$('use').onclick=()=>{
+ if(!lines.length||ptr!==null)return;
+ let l=720,r=0,t=720,b=0;
+ for(const st of lines)for(const [x,y]of st.points){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+ const clip=document.createElement('canvas');
+ clip.width=Math.ceil(r-l)+28;clip.height=Math.ceil(b-t)+28;
+ clip.getContext('2d').drawImage(board,14-l,14-t);
+ changeCharacter(clip.toDataURL('image/png'));
+};
+buttons();
+</script></body></html>

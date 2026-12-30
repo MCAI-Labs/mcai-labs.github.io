@@ -24,6 +24,8 @@
 <meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ desc }}">
 {% if section and section.path == "/story/" %}
 {% set cover = resize_image(path="assets/father-son.png", width=1200, op="fit_width", format="jpg", quality=86) %}
+{% elif section and section.path == "/makers/" %}
+{% set cover = resize_image(path="assets/waiwai.png", width=1200, op="fit_width", format="jpg", quality=87) %}
 {% elif page and page.extra.cover %}
 {% set cover = resize_image(path=page.extra.cover, width=1200, op="fit_width", format="jpg", quality=87) %}
 {% else %}
@@ -31,21 +33,22 @@
 {% endif %}
 <meta property="og:image" content="{{ cover.url | safe }}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="{{ cover.height }}">
-<meta property="og:image:alt" content="{% if section and section.path == "/story/" %}父子工作台与橙色小问号{% elif page and page.extra.cover_alt %}{{ page.extra.cover_alt }}{% else %}沐宸AI 开源实验室的智慧屏工作台{% endif %}">
+<meta property="og:image:alt" content="{% if section and section.path == "/story/" %}父子工作台与橙色小问号{% elif section and section.path == "/makers/" %}歪歪跳过山谷，奔向终点旗{% elif page and page.extra.cover_alt %}{{ page.extra.cover_alt }}{% else %}沐宸AI 开源实验室的智慧屏工作台{% endif %}">
 <meta property="og:site_name" content="沐宸AI"><meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
 {% if page %}{% if page.extra.published %}<meta property="article:published_time" content="{{ page.extra.published }}">{% elif page.extra.edition_label %}<meta property="article:published_time" content="{{ page.date }}">{% endif %}<meta name="author" content="皮哥"><meta name="citation_title" content="{{ page.title }}">{% endif %}
 {% if section and section.path == "/story/" %}<meta name="author" content="皮哥"><meta name="citation_title" content="{{ section.title }}">{% endif %}
 <meta property="og:type" content="{% if page %}article{% elif section and section.path == "/story/" %}article{% else %}website{% endif %}">
-<link rel="icon" href="{{ logo.url | safe }}"><link rel="stylesheet" href="/site.css?v=9">
+<link rel="icon" href="{{ logo.url | safe }}"><link rel="stylesheet" href="/site.css?v=10">
 <link rel="alternate" type="application/rss+xml" title="沐宸AI · 教程订阅" href="{{ get_url(path="rss.xml") | safe }}">
-<script defer src="/site.js?v=7"></script>
+<script defer src="/site.js?v=8"></script>
 <link rel="stylesheet" href="/learn.css?v=12"><script defer src="/learn.js?v=7"></script>
+{% if (section and section.path == "/makers/") or (page and page.extra.maker) %}<link rel="stylesheet" href="/makers.css">{% endif %}
 <style>:root{--art:url('{{ hero.url | safe }}')}@media(max-width:720px){:root{--art:url('{{ small.url | safe }}')}}</style></head><body>
 <a class="skip" href="#main">跳至正文</a>
 <header><div class="wrap bar">
 <a class="brand" href="/"><img width="36" height="36" src="{{ logo.url | safe }}" alt=""><span>沐宸<span class="brand-ai">AI</span></span></a>
-<nav aria-label="主导航"><a href="/#courses">教程</a><a href="/roadmap/">学习路线</a><a href="/labs/">实验室</a><a href="/projects/">项目</a><a href="/me/">我的学习</a></nav>
+<nav aria-label="主导航"><a href="/#courses">教程</a><a href="/roadmap/">学习路线</a><a href="/labs/">实验室</a><a href="/makers/" aria-label="AI 造物实验室"{% if (section and section.path == "/makers/") or (page and page.extra.maker) %} aria-current="location"{% endif %}>AI 造物</a><a href="/projects/">项目</a><a href="/me/">我的学习</a></nav>
 <button id="find" hidden aria-label="搜索教程"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><span>搜索教程</span><kbd>/</kbd></button>
 <details class="prefs"><summary>阅读设置</summary><div>
 <label>主题<select id="theme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>

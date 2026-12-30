@@ -133,3 +133,18 @@ form input{min-width:0;font-size:16px}
   .story-head img{width:104px;height:104px}
   .story-head h1{font-size:clamp(23px,7vw,32px)}
 }
+nav a[aria-current="location"]{color:var(--rust);text-decoration:underline;text-underline-offset:7px}
+.maker-promo{display:flex;align-items:center;gap:24px;padding-right:28px;margin:28px 0 8px;color:#e4effd;background:#102844;border-radius:14px;overflow:hidden;line-height:1.55}
+.maker-promo img{object-fit:cover;align-self:stretch;height:auto}
+.maker-promo strong{display:block;font-size:21px;color:#fff8e6;margin:0 0 3px}
+.maker-promo span{padding:15px 0}
+.maker-promo b{margin-left:auto;color:#ffad6a;white-space:nowrap}
+.maker-promo:hover{background:#163557;color:white}
+.maker-promo:hover b{text-decoration:underline}
+@media(max-width:800px){
+ .maker-promo{display:grid;grid-template-columns:31% 1fr;gap:5px 14px;padding-right:14px;font-size:14px}
+ .maker-promo strong{font-size:18px}
+ .maker-promo img{grid-row:1 / 3;width:100%;height:100%}
+ .maker-promo span{padding-bottom:0}
+ .maker-promo b{margin:0 0 13px}
+}

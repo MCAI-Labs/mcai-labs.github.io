@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="wrap maker-hall">
+  <div class="maker-intro">
+    <h1>{{ section.title }}</h1>
+    <p>跟皮哥一起，把一个小点子做成能玩的作品。</p>
+  </div>
+  {% for piece in section.pages %}
+  <section class="maker-feature" aria-labelledby="piece-{{ piece.slug }}">
+    <div class="maker-scene"><img src="{{ piece.path | safe }}scene.svg" width="400" height="324" alt="{{ piece.extra.scene_alt }}"></div>
+    <div class="maker-story">
+      <div class="maker-byline">作品 {{ piece.extra.number }}　/　{{ piece.extra.kind }}</div>
+      <h2 id="piece-{{ piece.slug }}"><a href="{{ piece.path | safe }}">{{ piece.extra.name }}</a></h2>
+      <p>{{ piece.extra.pitch }}</p>
+      {% include "maker-actions.html" %}
+    </div>
+  </section>
+  {% endfor %}
+  <section class="maker-challenges">
+    <h2>三种玩法</h2>
+    <div class="maker-ideas">
+      <div><h3><span>01</span> 跳过窄沟</h3><p>原地轻点一下，看歪歪能不能落到小旗旁。</p></div>
+      <div><h3><span>02</span> 挑战宽沟</h3><p>先试单跳，再换二段跳。等它快到最高点，再点第二下。</p></div>
+      <div><h3><span>03</span> 换你画的主角</h3><p>点「画一只」，给它添对翅膀。翅膀能让它跳得更远吗？</p></div>
+    </div>
+  </section>
+</div>
+{% include "maker-play.html" %}
+{% endblock body %}
