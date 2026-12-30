@@ -75,6 +75,16 @@ Pages 部署和线上浏览器检查通过后，`indexnow` 任务回读线上清
 
 [双平台 SEO 工作流](https://github.com/MCAI-Labs/mcai-labs.github.io/actions/workflows/search-console.yml) 每天北京时间 09:37 计划运行，也可从 main 手动运行。默认只读，勾选 Resubmit 可补交地图。Google 摘要列出每篇文章的收录判断、覆盖情况、上次抓取时间。未收录会生成警告，接口错误会使任务失败。未配置授权时只校验公开地图，摘要显示未查询。提交失败请重跑原任务或手动补交。
 
+### 查看 AI 快讯的收录记录
+
+在上述工作流选择一次定时运行，或从 main 保留默认选项运行一次只读检查。打开运行摘要，在 Google 和 Bing 表格中查找日期和期次。每次只读检查还会在 Artifacts 中按平台保留两份 JSON 快照，保留期设为 90 天。快照只含公开网址、时间、状态及简要原因。重跑按尝试编号分开保存。
+
+1. 从已上线的站点地图和文章清单核对正式网址。优先检查北京时间今天和前六天的快讯，同一天按晚报、午报、早报倒序，只检查存在的期次。归档和微信、抖音渠道入口不参与逐页查询。
+2. 继续检查全部教程和品牌故事，再轮查最多两个较早日期的快讯。日期取自网址，修订旧文不会改变所属期次。Bing 逐页间隔 7 秒，遇到限流即停，剩余行标记未查询。
+3. [Google 网址检查](https://developers.google.com/webmaster-tools/v1/urlInspection.index/UrlInspectionResult) 根据覆盖原因、抓取和收录证据判断是否发现，没有首次发现时间。Bing 的发现和抓取日期来自 [UrlInfo](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.urlinfo?view=bing-webmaster-dotnet)，缺少单页收录结论时标记为「待确认」。时间使用 UTC，空值表示未提供。站点更新时间和 IndexNow 回执都不能用作抓取时间。
+
+Pages 发布时的地图提交与逐页检查维持原有范围。手动补交地图、只查首批 40 篇教程和只查指定课号均不扩展到快讯。只读监控不会触发部署或重复提交网址。
+
 ### Bing 监控
 
 在仓库的 Actions Secrets 中配置 `BING_WEBMASTER_API_KEY`。该密钥来自 Bing Webmaster Tools 的 API access，与 IndexNow 公开验证文件用途不同。只在 Bing 查询步骤中注入，调用范围限定在 www 站点。请勿输出请求地址、密钥或原始错误响应。

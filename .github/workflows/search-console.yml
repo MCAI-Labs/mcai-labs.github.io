@@ -36,6 +36,9 @@ on:
 permissions:
   contents: read
   id-token: write
+env:
+  # The Pages caller submits a sitemap. Keep its existing inspection scope.
+  MONITOR_NEWS: ${{ !inputs.submit && !inputs.expected && !inputs.bing_only && !inputs.bing_course }}
 jobs:
   verification-file:
     if: inputs.prepare_file && github.ref == 'refs/heads/main' && github.repository == 'MCAI-Labs/mcai-labs.github.io'
@@ -77,7 +80,7 @@ jobs:
   coverage:
     if: inputs.prepare_file != true && inputs.bing_only != true && inputs.bing_course == '' && github.ref == 'refs/heads/main' && github.repository == 'MCAI-Labs/mcai-labs.github.io'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -117,16 +120,24 @@ jobs:
         run: python3 scripts/google_prefix.py register
       - name: Verify live sitemap and report article coverage
         env:
+          SEO_SNAPSHOT: ${{ runner.temp }}/google-coverage.json
           CONFIGURED: ${{ vars.GSC_PROVIDER != '' || vars.GSC_ACCOUNT != '' }}
           GSC_TOKEN: ${{ steps.auth.outputs.access_token }}
           SUBMIT: ${{ inputs.submit || false }}
           EXPECTED_MAP: ${{ inputs.expected }}
         run: python3 scripts/search_console.py
+      - name: Keep Google inspection results
+        if: ${{ !cancelled() && env.MONITOR_NEWS == 'true' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: google-coverage-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/google-coverage.json
+          retention-days: 90
 
   bing:
     if: inputs.prepare_file != true && github.ref == 'refs/heads/main' && github.repository == 'MCAI-Labs/mcai-labs.github.io'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     concurrency:
       group: mcai-bing-coverage
       cancel-in-progress: false
@@ -141,8 +152,16 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts
       - name: Read Bing index and URL statistics
         env:
+          SEO_SNAPSHOT: ${{ runner.temp }}/bing-coverage.json
           EXPECTED_MAP: ${{ inputs.expected }}
           BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
           BING_TUTORIALS_ONLY: ${{ inputs.bing_only || false }}
           BING_COURSE: ${{ inputs.bing_course }}
         run: python3 scripts/bing_coverage.py
+      - name: Keep Bing inspection results
+        if: ${{ !cancelled() && env.MONITOR_NEWS == 'true' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: bing-coverage-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bing-coverage.json
+          retention-days: 90

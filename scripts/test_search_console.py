@@ -1,4 +1,5 @@
 from hashlib import sha256
+from datetime import date
 import json
 import unittest
 from unittest.mock import patch
@@ -27,17 +28,20 @@ class Coverage(unittest.TestCase):
         self.assertEqual(sc.inventory(None), dates)
 
     @patch.object(sc, "read_live")
-    def test_news_manifest_must_match_sitemap_but_is_not_inspected(self, read):
+    def test_daily_news_and_unchanged_release_scope(self, read):
         news = sc.BASE + "ai-news/2026-12-22/morning/"
         dates = {**self.dates, news: "2026-12-22"}
         entries = "".join(f"<url><loc>{u}</loc><lastmod>{d}</lastmod></url>" for u, d in dates.items())
         xml = f"<urlset>{entries}</urlset>"
         good = json.dumps({"articles": dates, "lastmod": dates})
         stale = json.dumps({"articles": dates, "lastmod": {**dates, news: "2026-12-21"}})
-        read.side_effect = [xml, good, xml, stale]
-        self.assertEqual(sc.inventory(None), self.dates)
+        read.side_effect = [xml, good, xml, good, xml, stale, xml, stale]
+        self.assertEqual(list(sc.inventory(None, today=date(2026, 12, 22))), [news, self.url])
+        self.assertEqual(sc.inventory(None, include_news=False), self.dates)
         with self.assertRaisesRegex(ValueError, "文章清单与站点地图不一致"):
-            sc.inventory(None)
+            sc.inventory(None, include_news=False)
+        with self.assertRaisesRegex(ValueError, "文章清单与站点地图不一致"):
+            sc.inventory(None, today=date(2026, 12, 22))
 
     @patch.object(sc, "api")
     def test_missing_auth(self, api):
@@ -75,3 +79,10 @@ class Coverage(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "429"):
             sc.api("test", sc.INSPECT, "POST", {"siteUrl": sc.SITE})
         self.assertEqual(sleep.call_count, 2)
+
+    @patch.object(sc, "build_opener")
+    def test_invalid_response_is_redacted(self, opener):
+        response = opener.return_value.open.return_value.__enter__.return_value
+        response.read.return_value = b"private invalid response"
+        with self.assertRaisesRegex(RuntimeError, "^Google 响应格式异常$"):
+            sc.api("test", sc.INSPECT, "POST", {"siteUrl": sc.SITE})

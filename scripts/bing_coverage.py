@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 
 from search_console import MAP, SITE, NoRedirect, inventory
+from seo_report import finish, page_name, record
 
 HOST = "https://ssl.bing.com/webmaster/api.svc/json/"
 # The API can return ThrottleHost after a run of closely spaced requests.
@@ -168,9 +169,24 @@ def tutorial_dates(dates):
                             r"-(?:00[1-9]|010)/", url.removeprefix(SITE))}
 
 
-def report(dates, key):
+def page_status(found, crawled, http):
+    discovery = "已发现" if found != "—" or crawled != "—" else "暂无记录"
+    if crawled == "—":
+        return discovery, "暂无抓取记录", "待确认"
+    if http.startswith("2"):
+        crawl = "抓取成功"
+    elif http.startswith(("4", "5")):
+        crawl = "抓取失败"
+    else:
+        crawl = "已抓取"
+    return discovery, crawl, "待确认"
+
+
+def report(dates, key, records=None):
     lines = ["## Bing · 全站收录与文章抓取", ""]
     if not key:
+        if records is not None:
+            records.extend(record(url, stamp, "未查询", "未查询", "未查询") for url, stamp in dates.items())
         return "\n".join(lines + ["Bing 未配置，未查询。"]), True
     failures = []
     throttled = False
@@ -182,25 +198,32 @@ def report(dates, key):
             if isinstance(exc, BingThrottle):
                 throttled = True
                 break
-    lines += ["", "暂无记录表示 API 未提供数据。发现与抓取时间使用 UTC。HTTP 200 和 IsPage 均不能证明页面已收录。",
-              "", "|文章|Bing 状态|发现时间|最近抓取|HTTP|", "|---|---|---|---|---|"]
+    lines += ["", "暂无记录表示接口未提供数据。GetUrlInfo 缺少单页收录结论，需到 Bing 网址检查确认。",
+              "", "|文章|发现|发现时间 UTC|抓取|最近抓取 UTC|HTTP|收录|", "|---|---|---|---|---|---|---|"]
     counts = Counter()
-    for index, url in enumerate(sorted(dates)):
-        code = url.split("/")[-2].upper()
+    for index, url in enumerate(dates):
+        code = page_name(url)
         status, found, crawled, http = "查询失败", "—", "—", "—"
+        discovery = crawl = indexed = status
         if throttled:
-            status = "未查询（限流）"
+            discovery = crawl = indexed = status = "未查询（限流）"
             failures.append(f"{code} 未查询（Bing 已限流，本轮停止）")
         else:
             if index:
                 time.sleep(URL_QUERY_INTERVAL)
             try:
                 status, found, crawled, http = detail(url, query(key, url))
+                discovery, crawl, indexed = page_status(found, crawled, http)
             except BingError as exc:
                 failures.append(f"{code} 查询失败（{exc}）")
                 throttled = isinstance(exc, BingThrottle)
         counts[status] += 1
-        lines.append(f"|[{code}]({url})|{status}|{found}|{crawled}|{http}|")
+        lines.append(f"|[{code}]({url})|{discovery}|{found}|{crawl}|{crawled}|{http}|{indexed}|")
+        if records is not None:
+            records.append(record(url, dates[url], discovery, crawl, indexed,
+                                  discovered_at=None if found == "—" else found,
+                                  crawled_at=None if crawled == "—" else crawled,
+                                  http=None if http == "—" else int(http)))
     lines += ["", " · ".join(f"{label} {n}" for label, n in counts.items()), "",
               "[在 Bing 网址检查中核实单页收录](https://www.bing.com/webmasters/urlinspection)",
               *failures]
@@ -210,7 +233,7 @@ def report(dates, key):
 if __name__ == "__main__":
     if SITE != "https://www.mcai-labs.com/" or os.getenv("GITHUB_REF") != "refs/heads/main":
         sys.exit("Production main only")
-    dates = inventory(os.getenv("EXPECTED_MAP"))
+    dates = inventory(os.getenv("EXPECTED_MAP"), include_news=os.getenv("MONITOR_NEWS") == "true")
     course = os.getenv("BING_COURSE", "").strip().upper()
     if course or os.getenv("BING_TUTORIALS_ONLY") == "true":
         dates = tutorial_dates(dates)
@@ -220,9 +243,8 @@ if __name__ == "__main__":
                 sys.exit("复验课号必须属于首批 40 篇教程")
         elif len(dates) != 40:
             sys.exit(f"首批教程清单应有 40 篇，当前有 {len(dates)} 篇")
-    summary, failed = report(dates, os.getenv("BING_WEBMASTER_API_KEY"))
-    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:
-        print(summary, file=output)
-    print(summary)
+    records = []
+    summary, failed = report(dates, os.getenv("BING_WEBMASTER_API_KEY"), records)
+    finish("bing", summary, records, failed)
     if failed:
         sys.exit("Bing coverage incomplete")
